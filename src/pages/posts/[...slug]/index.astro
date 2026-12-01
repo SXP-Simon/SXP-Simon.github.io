@@ -120,6 +120,7 @@ const ogImage = ogImageUrl
     data-pagefind-body
   >
     <header class="article-heading">
+      <p class="eyebrow">Entry · 手记{tags[0] && <span class="kicker-tag">/ {tags[0]}</span>}</p>
       <h1
         class="article-title"
       >
@@ -204,8 +205,13 @@ const ogImage = ogImageUrl
 </PostLayout>
 
 <style>
-  .article-heading { margin: 1.8rem 0; padding: 0 0 1.9rem; border-bottom: 1px solid var(--border); }
+  .article-heading { position: relative; margin: 1.8rem 0; padding: 0 0 1.9rem; border-bottom: 1px solid var(--border); }
+  .article-heading::before { content: ""; position: absolute; left: 0; bottom: -1px; width: min(14rem, 45%); height: 1px; background: linear-gradient(90deg, var(--accent), transparent); transform-origin: left; animation: station-sweep .9s cubic-bezier(.22,1,.36,1) .15s both; }
+  .article-heading::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
+  .article-heading .eyebrow { margin-bottom: 1rem; }
+  .kicker-tag { margin-left: .5rem; letter-spacing: .12em; text-transform: none; color: var(--muted-foreground); }
   .article-title { max-width: 59rem; font: 400 clamp(2.15rem, 4.2vw, 3.5rem)/1.38 var(--station-display, var(--station-serif)); overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { .article-heading::before { animation: none; } }
   .article-meta { font-size: .8rem; }
   .article-meta :global(time) { font: .78rem/1.5 var(--station-mono); }
   #article { font-size: clamp(1rem, 1.15vw, 1.08rem); }

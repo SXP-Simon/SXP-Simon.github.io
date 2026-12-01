@@ -18,22 +18,44 @@ const locale = Astro.currentLocale ?? config.site.lang;
     transition:name={tag}
     class:list={["subject", size]}
   >
-    {tagName}
+    <span class="hash" aria-hidden="true">#</span>{tagName}
   </a>
 </li>
 
 <style>
   .subject {
+    position: relative;
     display: inline-flex;
     align-items: baseline;
+    gap: 0.3rem;
     border-bottom: 1px solid var(--border);
     padding: 0.48rem 0.25rem;
     font: 400 1rem/1.5 var(--station-serif);
+    transition: color 0.2s ease;
+  }
+  .subject::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hash {
+    font: 0.72em/1 var(--station-mono);
+    color: var(--accent);
+    opacity: 0.7;
   }
   .subject:hover,
   .subject:focus-visible {
-    border-color: var(--accent);
     color: var(--accent);
+  }
+  .subject:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
   }
   .sm {
     font-size: 0.75rem;

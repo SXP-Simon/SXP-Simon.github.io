@@ -18,8 +18,13 @@ const t = useTranslations(locale);
     id="main-content"
     class="app-layout my-1 flex flex-1 items-center justify-center"
   >
-    <div class="mb-14 flex flex-col items-center justify-center">
+    <div class="lost mb-14 flex flex-col items-center justify-center">
+      <span class="ghost" aria-hidden="true">404</span>
+      <p class="eyebrow">Signal Lost · 信号中断</p>
       <h1>{t.notFound.message}</h1>
+      <p class="lost-line">
+        列车驶过了不存在的站台。<br />这一页，也许还在某个不連続的夜里。
+      </p>
       <LinkButton
         href={getRelativeLocaleUrl(locale, "")}
         class="my-6 text-lg underline decoration-dashed underline-offset-8"
@@ -33,9 +38,59 @@ const t = useTranslations(locale);
 </Layout>
 
 <style>
+  .lost {
+    position: relative;
+    isolation: isolate;
+    text-align: center;
+    padding-top: 4rem;
+  }
+  .ghost {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    transform: translate(-50%, -58%);
+    font: 400 clamp(9rem, 28vw, 20rem)/1 var(--station-display, var(--station-serif));
+    letter-spacing: 0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 32%, transparent);
+    user-select: none;
+  }
+  .eyebrow {
+    margin-bottom: 1.2rem;
+  }
   h1 {
     font: 400 clamp(2.9rem, 8vw, 6rem)/1.25
       var(--station-display, var(--station-serif));
     color: var(--accent);
+    animation: flicker 5s steps(1) infinite;
+  }
+  .lost-line {
+    margin-top: 1rem;
+    font: 400 0.95rem/2 var(--station-serif);
+    color: var(--muted-foreground);
+    letter-spacing: 0.06em;
+  }
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 1;
+      text-shadow: none;
+    }
+    92% {
+      opacity: 0.86;
+      text-shadow:
+        -2px 0 color-mix(in srgb, var(--accent) 45%, transparent),
+        2px 0 color-mix(in srgb, var(--foreground) 20%, transparent);
+    }
+    94% {
+      opacity: 1;
+      text-shadow: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1 {
+      animation: none;
+    }
   }
 </style>

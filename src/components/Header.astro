@@ -18,10 +18,10 @@ const section = stripLocale(stripBase(Astro.url.pathname), locale)
   .split("/")
   .filter(Boolean)[0];
 const pages = [
-  ["posts", t.nav.posts],
-  ...(features.showArchives ? [["archives", t.nav.archives]] : []),
-  ["tags", t.nav.tags],
-  ["about", t.nav.about],
+  ["posts", t.nav.posts, "Posts"],
+  ...(features.showArchives ? [["archives", t.nav.archives, "Archive"]] : []),
+  ["tags", t.nav.tags, "Tags"],
+  ["about", t.nav.about, "About"],
 ];
 ---
 
@@ -42,13 +42,14 @@ const pages = [
     >
       <ul id="menu-items">
         {
-          pages.map(([path, name]) => (
+          pages.map(([path, name, en]) => (
             <li>
               <a
                 href={getRelativeLocaleUrl(locale, path)}
                 aria-current={section === path ? "page" : undefined}
               >
-                {name}
+                <span>{name}</span>
+                <small aria-hidden="true">{en}</small>
               </a>
             </li>
           ))
@@ -143,16 +144,46 @@ const pages = [
     gap: 1.6rem;
   }
   #menu-items a {
-    display: block;
-    padding: 0.6rem 0.1rem;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.05rem;
+    padding: 0.55rem 0.1rem;
     font-size: 0.85rem;
     font-family: var(--station-serif);
     letter-spacing: 0.09em;
+    transition: color 0.2s ease;
+  }
+  #menu-items small {
+    font: 0.5rem/1.4 var(--station-mono);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    opacity: 0.75;
+    transition:
+      color 0.2s ease,
+      opacity 0.2s ease;
+  }
+  #menu-items a:is(:hover, [aria-current="page"]) small {
+    color: var(--accent);
+    opacity: 1;
+  }
+  #menu-items a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.05rem;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #menu-items a[aria-current="page"] {
     color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 0.5rem;
+  }
+  #menu-items a[aria-current="page"]::after {
+    transform: translateX(-50%) rotate(45deg) scale(1);
   }
   .tools {
     border-left: 1px solid var(--border);

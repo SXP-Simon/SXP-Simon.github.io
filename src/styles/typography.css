@@ -18,6 +18,73 @@
 
     h3 { font-style: normal; }
 
+    /* Section marks: a turned square for h2, a short rule for h3. */
+    h2 {
+      position: relative;
+      margin-top: 2.6em;
+      padding-left: 1.15em;
+    }
+    h2::before {
+      content: "";
+      position: absolute;
+      left: 0.1em;
+      top: 0.74em;
+      width: 0.42em;
+      height: 0.42em;
+      border: 1.5px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 28%, transparent);
+      transform: translateY(-50%) rotate(45deg);
+    }
+    h3 {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6em;
+    }
+    h3::before {
+      content: "";
+      flex: none;
+      width: 0.9em;
+      height: 1px;
+      background: var(--accent);
+      transform: translateY(-0.32em);
+    }
+
+    strong {
+      font-weight: 650;
+      background: linear-gradient(
+        transparent 64%,
+        color-mix(in srgb, var(--accent) 22%, transparent) 64%
+      );
+      padding-inline: 0.06em;
+    }
+
+    a:not(:has(img)) {
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.2s ease,
+        text-decoration-thickness 0.2s ease;
+    }
+    a:not(:has(img)):hover {
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px;
+    }
+
+    ul > li::marker {
+      content: "◇  ";
+      font-size: 0.78em;
+    }
+
+    :not(pre) > code {
+      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+      padding: 0.12em 0.4em;
+      font-size: 0.86em;
+      border-radius: 3px;
+    }
+
     p,
     strong,
     ol,
@@ -41,11 +108,24 @@
     }
 
     hr {
-      @apply border-border;
+      @apply border-0;
+      height: auto;
+      margin-block: 3.2em;
+      text-align: center;
+      overflow: visible;
+    }
+    hr::after {
+      content: "✦  ✦  ✦";
+      color: var(--accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.4em;
+      opacity: 0.85;
     }
 
     img {
       @apply border-border mx-auto border;
+      border-radius: 2px;
+      box-shadow: 0 22px 44px -30px rgb(20 12 10 / 0.55);
     }
 
     img[role="button"] {
@@ -105,7 +185,31 @@
     }
 
     blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80 before:content-none after:content-none [&_p]:before:content-none [&_p]:after:content-none;
+      @apply wrap-break-word after:content-none [&_p]:before:content-none [&_p]:after:content-none;
+      position: relative;
+      margin-block: 2em;
+      padding: 1.1em 1.4em 1.1em 2.6em;
+      border-inline-start: 2px solid var(--accent);
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 9%, transparent),
+        transparent 85%
+      );
+      font-style: normal;
+      color: color-mix(in srgb, var(--foreground) 86%, transparent);
+
+      p {
+        margin-block: 0.4em;
+      }
+    }
+    blockquote::before {
+      content: "「";
+      position: absolute;
+      left: 0.5em;
+      top: 0.2em;
+      font: 400 2.6em/1 var(--station-serif);
+      color: var(--accent);
+      opacity: 0.75;
     }
 
     details:not(.callout) {

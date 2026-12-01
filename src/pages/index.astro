@@ -18,6 +18,15 @@ const posts = getSortedPosts(await getCollection("posts")).slice(
   config.posts.perIndex
 );
 const first = scenes[0];
+const noteDate = (date: Date) =>
+  new Intl.DateTimeFormat("sv-SE", {
+    timeZone: config.site.timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .format(date)
+    .replaceAll("-", ".");
 ---
 
 <Layout
@@ -127,7 +136,12 @@ const first = scenes[0];
         aria-labelledby="scene-index-title"
       >
         <div class="shelf-heading">
-          <h2 id="scene-index-title">场景索引</h2>
+          <div class="shelf-title">
+            <p class="shelf-kicker" aria-hidden="true">
+              Scene Index · {String(scenes.length).padStart(2, "0")} Acts
+            </p>
+            <h2 id="scene-index-title">场景索引</h2>
+          </div>
         </div>
         <div class="scene-cards">
           {
@@ -141,6 +155,10 @@ const first = scenes[0];
               >
                 <span class="card-art">
                   <DreamLandscape frame={scene.cover} small />
+                  <span class="card-no" aria-hidden="true">
+                    第{["一", "二", "三", "四", "五"][i]}幕
+                    <b>{String(i + 1).padStart(2, "0")}</b>
+                  </span>
                 </span>
                 <span class="card-legend">
                   <>
@@ -157,7 +175,10 @@ const first = scenes[0];
       </section>
       <section class="station-shell journal" aria-labelledby="journal-title">
         <div class="shelf-heading">
-          <h2 id="journal-title">最近手记</h2><a
+          <div class="shelf-title">
+            <p class="shelf-kicker" aria-hidden="true">Recent Notes</p>
+            <h2 id="journal-title">最近手记</h2>
+          </div><a
             class="journal-index"
             href={url("posts")}
             >全部文章 <Icon name="lucide:arrow-up-right" size={14} /></a
@@ -165,11 +186,17 @@ const first = scenes[0];
         </div>
         <ul class="notes">
           {
-            posts.map(({ id, filePath, data }) => (
+            posts.map(({ id, filePath, data }, i) => (
               <li>
                 <a href={getPostUrl(id, filePath, locale)}>
                   <>
+                    <em class="note-no" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </em>
                     <span>{data.title}</span>
+                    <time datetime={data.pubDatetime.toISOString()}>
+                      {noteDate(data.pubDatetime)}
+                    </time>
                     <Icon name="lucide:arrow-up-right" size={17} />
                   </>
                 </a>
@@ -180,7 +207,11 @@ const first = scenes[0];
       </section>
     </main>
     <footer class="station-shell signoff">
-      <span>© {new Date().getFullYear()} Helian</span><a href={url("rss.xml")}
+      <span>© {new Date().getFullYear()} Helian</span>
+      <p class="signoff-motto">
+        那就是美妙的旋律和美妙的话语。<small>── 夜間放送 · 不連続存在の記録</small>
+      </p>
+      <a href={url("rss.xml")}
         >RSS <Icon name="lucide:rss" size={13} /></a
       >
     </footer>

@@ -9,7 +9,7 @@ type Props = {
 } & CollectionEntry<"posts">;
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
-const { title, pubDatetime, modDatetime, timezone } = data;
+const { title, description, pubDatetime, modDatetime, timezone } = data;
 const date =
   modDatetime && modDatetime > pubDatetime ? modDatetime : pubDatetime;
 const displayDate = new Intl.DateTimeFormat("sv-SE", {
@@ -39,6 +39,7 @@ const dateLabel = locale.startsWith("zh")
     <Heading>
       <a href={getPostUrl(id, filePath, locale)}>{title}</a>
     </Heading>
+    {description && <p class="entry-desc">{description}</p>}
   </div>
   <IconArrowRight class="entry-arrow" aria-hidden="true" />
 </li>
@@ -71,6 +72,35 @@ const dateLabel = locale.startsWith("zh")
   .entry-copy a {
     font: 400 clamp(1.08rem, 1.65vw, 1.45rem)/1.65 var(--station-serif);
     overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+  }
+  .entry-desc {
+    margin-top: 0.3rem;
+    color: var(--muted-foreground);
+    font-size: 0.84rem;
+    line-height: 1.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .entry::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent 85%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .entry:is(:hover, :focus-within)::before {
+    transform: scaleX(1);
+  }
+  .entry:is(:hover, :focus-within) .day {
+    color: var(--foreground);
   }
   .entry-copy a::after {
     position: absolute;

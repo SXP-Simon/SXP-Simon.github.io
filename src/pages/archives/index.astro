@@ -86,6 +86,7 @@ const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
 
 <style>
   .year-group + .year-group { margin-top: 2.7rem; }
-  .year { font: 500 2.15rem/1.2 var(--station-serif); color: var(--accent); }
+  .year { position: relative; padding-left: 1.1rem; font: italic 400 2.4rem/1.2 Georgia, var(--station-serif); color: var(--accent); }
+  .year::before { content: ""; position: absolute; left: 0; top: 55%; width: 7px; height: 7px; background: var(--accent); transform: translateY(-50%) rotate(45deg); }
   sup { margin-left: .4rem; font-family: var(--station-mono); }
 </style>
