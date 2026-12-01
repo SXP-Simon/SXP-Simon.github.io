@@ -8,6 +8,7 @@ import DreamLandscape from "@/components/DreamLandscape.astro";
 import { scenes } from "@/data/broadcast";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
 import "@/styles/broadcast.css";
 
@@ -18,6 +19,12 @@ const posts = getSortedPosts(await getCollection("posts")).slice(
   config.posts.perIndex
 );
 const first = scenes[0];
+const musicPath = "audio/yoru-no-himawari.mp3";
+const cdnBase = import.meta.env.PUBLIC_SCENE_CDN_BASE;
+const music = [
+  ...(cdnBase ? [new URL(musicPath, cdnBase).href] : []),
+  getAssetPath(musicPath),
+];
 const noteDate = (date: Date) =>
   new Intl.DateTimeFormat("sv-SE", {
     timeZone: config.site.timezone,
@@ -60,12 +67,15 @@ const noteDate = (date: Date) =>
             data-audio
             type="button"
             aria-pressed="false"
-            aria-label="开启环境音"
-            title="开启环境音"
+            aria-label="播放背景音乐"
+            title="播放背景音乐 · 松本文紀《夜の向日葵》"
           >
             <Icon name="lucide:volume-x" size={18} class="audio-off" />
             <Icon name="lucide:volume-2" size={18} class="audio-on" />
           </button>
+          <audio data-music preload="none" loop hidden>
+            {music.map(src => <source src={src} type="audio/mpeg" />)}
+          </audio>
         </div>
       </div>
     </header>

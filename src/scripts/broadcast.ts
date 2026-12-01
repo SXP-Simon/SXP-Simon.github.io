@@ -4,54 +4,9 @@ import type { FrameKey } from "@/data/frames";
 
 import type { DreamLandscape } from "./dream-landscape";
 
-// The broadcast has no audio files. Two quiet local tones share a slowly moving wind bed.
-function makeAmbience(context: AudioContext) {
-  const mix = context.createGain();
-  mix.gain.setValueAtTime(0, context.currentTime);
-  mix.gain.linearRampToValueAtTime(0.12, context.currentTime + 0.6);
-  mix.connect(context.destination);
-  const buffer = context.createBuffer(
-    1,
-    context.sampleRate * 3,
-    context.sampleRate
-  );
-  const samples = buffer.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < samples.length; i++) {
-    last = 0.98 * last + 0.02 * (Math.random() * 2 - 1);
-    samples[i] = last;
-  }
-  const wind = context.createBufferSource();
-  wind.buffer = buffer;
-  wind.loop = true;
-  wind.connect(mix);
-  wind.start();
-
-  const voices = [0.048, 0.024].map(level => {
-    const tone = context.createOscillator();
-    const amount = context.createGain();
-    amount.gain.value = level;
-    tone.connect(amount).connect(mix);
-    tone.start();
-    return tone;
-  });
-  return (scene: number) => {
-    const notes = [
-      [164.81, 246.94],
-      [146.83, 220],
-      [196, 293.66],
-      [174.61, 261.63],
-      [164.81, 329.63],
-    ];
-    voices.forEach((voice, i) =>
-      voice.frequency.setTargetAtTime(
-        notes[scene][i],
-        context.currentTime,
-        0.15
-      )
-    );
-  };
-}
+// Background music stays off until the visitor asks for it, and plays quietly.
+const MUSIC_VOLUME = 0.22;
+const FADE_MS = 1200;
 
 class NightBroadcast extends HTMLElement {
   private verseTimer?: number;
@@ -63,8 +18,8 @@ class NightBroadcast extends HTMLElement {
   private reading = false;
   private listener?: AbortController;
   private reveal?: gsap.core.Tween;
-  private ambience?: AudioContext;
-  private retune?: (index: number) => void;
+  private playing = false;
+  private fade?: number;
   private get reduced() {
     return matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
@@ -216,7 +171,6 @@ class NightBroadcast extends HTMLElement {
     );
     this.element("status").textContent =
       `第 ${this.index + 1} 幕，${scene.label}。`;
-    this.retune?.(this.index);
     const control = this.querySelector<HTMLElement>(
       `[data-chapter="${this.index}"]`
     )!;
@@ -383,37 +337,63 @@ class NightBroadcast extends HTMLElement {
     }
   }
 
+  private get music() {
+    return this.querySelector<HTMLAudioElement>("[data-music]")!;
+  }
+
+  private fadeTo(target: number, done?: () => void) {
+    window.cancelAnimationFrame(this.fade ?? 0);
+    const music = this.music;
+    const from = music.volume;
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / FADE_MS);
+      music.volume = from + (target - from) * t;
+      if (t < 1) this.fade = window.requestAnimationFrame(frame);
+      else done?.();
+    };
+    this.fade = window.requestAnimationFrame(frame);
+  }
+
   private async toggleAudio() {
-    if (this.ambience) {
-      this.stopAudio();
+    if (this.playing) {
+      this.stopAudio(true);
       return;
     }
+    const music = this.music;
+    this.playing = true;
+    this.audioLabel(true);
+    music.volume = 0;
     try {
-      const context = new AudioContext();
-      this.ambience = context;
-      this.retune = makeAmbience(context);
-      this.retune(this.index);
-      await context.resume();
-      if (this.ambience === context) this.audioLabel(true);
+      await music.play();
+      if (this.playing) this.fadeTo(MUSIC_VOLUME);
+      else music.pause();
     } catch {
       this.stopAudio();
-      this.element("status").textContent = "当前浏览器无法播放环境音。";
+      this.element("status").textContent = "当前浏览器无法播放背景音乐。";
     }
   }
 
   private audioLabel(on: boolean) {
     const button = this.element("audio");
     button.setAttribute("aria-pressed", String(on));
-    button.title = on ? "关闭环境音" : "开启环境音";
-    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-label", on ? "暂停背景音乐" : "播放背景音乐");
+    button.title = `${button.getAttribute("aria-label")} · 松本文紀《夜の向日葵》`;
   }
 
-  private stopAudio() {
-    if (this.ambience && this.ambience.state !== "closed")
-      void this.ambience.close();
-    this.ambience = undefined;
-    this.retune = undefined;
+  private stopAudio(gently = false) {
+    this.playing = false;
     this.audioLabel(false);
+    const music = this.music;
+    if (!music) return;
+    if (gently && !this.reduced && !music.paused)
+      this.fadeTo(0, () => {
+        if (!this.playing) music.pause();
+      });
+    else {
+      window.cancelAnimationFrame(this.fade ?? 0);
+      music.pause();
+    }
   }
 }
 
