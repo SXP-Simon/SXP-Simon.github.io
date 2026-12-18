@@ -214,17 +214,46 @@ const { items, filters = false } = Astro.props;
   .thumb {
     display: block;
     width: 100%;
-    padding: 0;
+    padding: 5px;
     border: 1px solid var(--line);
-    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    box-shadow: var(--shadow);
     cursor: zoom-in;
     color: #fff;
     text-align: left;
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.35s ease,
+      transform 0.4s var(--ease);
   }
   .thumb :global(img) {
     width: 100%;
     height: auto;
     display: block;
+    filter: brightness(0.84) saturate(0.88) contrast(1.04);
+    transition:
+      filter 0.5s ease,
+      transform 0.9s var(--ease);
+  }
+  :global(:root[data-theme="light"]) .thumb {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(24, 30, 44, 0.14);
+  }
+  :global(:root[data-theme="light"]) .thumb :global(img) {
+    filter: brightness(0.97) saturate(0.94);
+  }
+  .thumb:hover,
+  .thumb:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 68%, transparent);
+    box-shadow:
+      0 0 26px -10px color-mix(in srgb, var(--accent) 50%, transparent),
+      var(--shadow);
+    transform: translateY(-2px);
+  }
+  .thumb:hover :global(img),
+  .thumb:focus-visible :global(img) {
+    filter: brightness(1.04) saturate(1.08);
+    transform: scale(1.03);
   }
   .cap {
     position: absolute;

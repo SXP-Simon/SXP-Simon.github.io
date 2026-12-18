@@ -45,6 +45,8 @@
     margin: 0;
     min-height: 100svh;
     background-color: var(--bg);
+    background-image: var(--backdrop-glow);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-body);
     font-size: 16px;

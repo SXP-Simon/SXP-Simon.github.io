@@ -476,6 +476,7 @@ const rowB = FRAGMENTS.slice(11);
   /* ---------- Dual-Row Tilted Film Strip ---------- */
   .fragments {
     overflow: hidden;
+    position: relative;
   }
   .fragments .section-head {
     position: relative;
@@ -483,22 +484,36 @@ const rowB = FRAGMENTS.slice(11);
   }
   .film {
     display: grid;
-    gap: 0.95rem;
-    transform: rotate(-2.5deg) scale(1.06);
+    gap: 1.05rem;
+    transform: rotate(-2.4deg) scale(1.06);
     margin-block: 2.8rem 2.4rem;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 9%,
+      #000 91%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 9%,
+      #000 91%,
+      transparent 100%
+    );
   }
   .film-row {
     overflow: hidden;
   }
   .film-track {
     display: flex;
-    gap: 0.95rem;
+    gap: 1.05rem;
     width: max-content;
-    animation: film-marquee 82s linear infinite;
+    animation: film-marquee 86s linear infinite;
   }
   .film-row.rev .film-track {
     animation-direction: reverse;
-    animation-duration: 70s;
+    animation-duration: 74s;
   }
   .film:hover .film-track {
     animation-play-state: paused;
@@ -509,17 +524,45 @@ const rowB = FRAGMENTS.slice(11);
     }
   }
   .film-frame {
-    height: clamp(140px, 18vw, 220px);
+    height: clamp(142px, 18vw, 224px);
     flex: none;
     border: 1px solid var(--line);
-    padding: 5px;
-    background: var(--paper);
+    padding: 6px;
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    box-shadow: var(--shadow);
     display: block;
+    transition:
+      border-color 0.35s ease,
+      box-shadow 0.4s ease,
+      transform 0.45s var(--ease);
   }
   .film-frame :global(img) {
     height: 100%;
     width: auto;
     display: block;
+    filter: brightness(0.76) saturate(0.84) contrast(1.06);
+    transition:
+      filter 0.55s ease,
+      transform 0.9s var(--ease);
+  }
+  :global(:root[data-theme="light"]) .film-frame {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(24, 30, 44, 0.14);
+    box-shadow: 0 14px 30px -18px rgba(24, 36, 56, 0.28);
+  }
+  :global(:root[data-theme="light"]) .film-frame :global(img) {
+    filter: brightness(0.95) saturate(0.9) contrast(1.02);
+  }
+  .film-frame:hover {
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow:
+      0 0 28px -8px color-mix(in srgb, var(--accent) 55%, transparent),
+      var(--shadow);
+    transform: translateY(-3px);
+  }
+  .film-frame:hover :global(img) {
+    filter: brightness(1.04) saturate(1.1) contrast(1.03);
+    transform: scale(1.035);
   }
 
   @media (max-width: 760px) {

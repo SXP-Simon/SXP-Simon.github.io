@@ -35,22 +35,33 @@
   --ease: cubic-bezier(0.22, 0.72, 0.16, 1);
 }
 
-/* 夜色 (Dark) — 克制深墨底色，无紫色渐变干扰 */
+/* 夜色 (Dark) — 深墨午夜底色，克制微弱冷光，无紫色渐变干扰 */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0d0f14;
-  --bg-2: #13161e;
+  --bg: #0c0e14;
+  --bg-2: #12151f;
   --ink: #eaecef;
   --ink-dim: #9aa1b0;
   --ink-faint: #6c7384;
-  --paper: #13161e;
-  --paper-solid: #13161e;
-  --line: rgba(255, 255, 255, 0.09);
-  --shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.72);
+  --paper: #13161f;
+  --paper-solid: #13161f;
+  --line: rgba(255, 255, 255, 0.095);
+  --shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.76);
+  --backdrop-glow:
+    radial-gradient(
+      90% 55% at 80% -10%,
+      rgba(74, 120, 168, 0.11) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 50% at 10% 105%,
+      rgba(226, 180, 109, 0.06) 0%,
+      transparent 60%
+    );
 
-  --background: #0d0f14;
+  --background: #0c0e14;
   --foreground: #eaecef;
   --accent: #e2b46d;
   --accent-foreground: #12100c;
@@ -59,30 +70,41 @@
   --border: rgba(255, 255, 255, 0.1);
 }
 
-/* 昼间 (Light) — 温润纸张底色，专注长文阅读 */
+/* 昼间 (Light) — 晴空暖纸氛围，通透且专注长文阅读 */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f7f6f2;
+  --bg: #f6f4ee;
   --bg-2: #ffffff;
-  --ink: #1a1d24;
-  --ink-dim: #575e6e;
-  --ink-faint: #848b9b;
+  --ink: #1a1e28;
+  --ink-dim: #555d6e;
+  --ink-faint: #838b9c;
   --paper: #ffffff;
   --paper-solid: #ffffff;
-  --line: rgba(24, 28, 38, 0.1);
-  --shadow: 0 14px 36px -22px rgba(18, 22, 32, 0.18);
+  --line: rgba(24, 30, 44, 0.11);
+  --shadow: 0 16px 38px -22px rgba(24, 36, 56, 0.2);
+  --backdrop-glow:
+    radial-gradient(
+      85% 55% at 85% -10%,
+      rgba(124, 186, 232, 0.18) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      75% 50% at 8% 100%,
+      rgba(232, 198, 138, 0.14) 0%,
+      transparent 60%
+    );
 
   --red: #be3a44;
   --cyan: #1f7ca8;
   --magenta: #c43663;
   --sunflower: #c2882b;
 
-  --background: #f7f6f2;
-  --foreground: #1a1d24;
+  --background: #f6f4ee;
+  --foreground: #1a1e28;
   --accent: #9a6318;
   --accent-foreground: #fffdf9;
-  --muted: #efede7;
-  --muted-foreground: #586070;
-  --border: rgba(24, 28, 38, 0.11);
+  --muted: #eeebe3;
+  --muted-foreground: #565f70;
+  --border: rgba(24, 30, 44, 0.12);
 }

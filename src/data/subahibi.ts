@@ -54,12 +54,12 @@ export const CHAPTERS: readonly Chapter[] = [
     title: "我只想拥抱她",
     accent: "#ff6a4d",
     tint: "#2f1116",
-    lead: "即便那只是刹那的世界，仍能感受到生的温暖。",
+    lead: "临死前，即便那只是刹那的世界，我仍感受到了她生的温暖。",
     body: [
-      "有些故事从屋顶开始，在天空结束。",
-      "坠落、羽毛与交叠的指尖，在世界的边界上伸出手。",
+      "世界又如何，诅咒又如何，一切都消失了又如何。",
+      "在橙红色的光里向橘希实香伸出手——我只是想拥抱她，除此之外，都无所谓。",
     ],
-    cover: "sunflowers",
+    cover: "firelight",
     hero: "firelight",
   },
   {
