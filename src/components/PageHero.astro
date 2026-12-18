@@ -64,6 +64,16 @@ const { frame, title, compact = false } = Astro.props;
       ),
       linear-gradient(90deg, rgba(13, 15, 20, 0.62) 0%, transparent 68%);
   }
+  :global(:root[data-theme="light"]) .ph-shade {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(18, 56, 102, 0.44) 0%,
+        rgba(34, 92, 148, 0.16) 48%,
+        var(--bg) 100%
+      ),
+      linear-gradient(90deg, rgba(16, 48, 88, 0.52) 0%, transparent 70%);
+  }
   .ph-inner {
     padding-block: 6.5rem 2.2rem;
   }

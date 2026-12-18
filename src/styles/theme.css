@@ -35,7 +35,7 @@
   --ease: cubic-bezier(0.22, 0.72, 0.16, 1);
 }
 
-/* 夜色 (Dark) — 深墨午夜底色，克制微弱冷光，无紫色渐变干扰 */
+/* 夜色 (Dark) — 深墨午夜星空，克制冷光无紫色渐变 */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -45,7 +45,7 @@
   --ink: #eaecef;
   --ink-dim: #9aa1b0;
   --ink-faint: #6c7384;
-  --paper: #13161f;
+  --paper: rgba(19, 22, 31, 0.76);
   --paper-solid: #13161f;
   --line: rgba(255, 255, 255, 0.095);
   --shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.76);
@@ -65,46 +65,59 @@
   --foreground: #eaecef;
   --accent: #e2b46d;
   --accent-foreground: #12100c;
-  --muted: #181c26;
+  --muted: rgba(24, 28, 38, 0.84);
   --muted-foreground: #969eae;
   --border: rgba(255, 255, 255, 0.1);
 }
 
-/* 昼间 (Light) — 晴空暖纸氛围，通透且专注长文阅读 */
+/* 昼间 (Light) — 西哈诺 · 通透天蓝天空、柔白云雾与透明玻璃质感 */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f6f4ee;
-  --bg-2: #ffffff;
-  --ink: #1a1e28;
-  --ink-dim: #555d6e;
-  --ink-faint: #838b9c;
-  --paper: #ffffff;
-  --paper-solid: #ffffff;
-  --line: rgba(24, 30, 44, 0.11);
-  --shadow: 0 16px 38px -22px rgba(24, 36, 56, 0.2);
+  --bg: #cbe4f7;
+  --bg-2: #eef7fd;
+  --ink: #12233b;
+  --ink-dim: #365070;
+  --ink-faint: #617d9d;
+  --paper: rgba(255, 255, 255, 0.56);
+  --paper-solid: #edf6fd;
+  --line: rgba(22, 62, 112, 0.14);
+  --shadow: 0 18px 42px -22px rgba(24, 78, 138, 0.24);
   --backdrop-glow:
     radial-gradient(
-      85% 55% at 85% -10%,
-      rgba(124, 186, 232, 0.18) 0%,
-      transparent 62%
+      78% 48% at 82% 8%,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.25) 45%,
+      transparent 72%
     ),
     radial-gradient(
-      75% 50% at 8% 100%,
-      rgba(232, 198, 138, 0.14) 0%,
-      transparent 60%
-    );
+      62% 42% at 18% 28%,
+      rgba(255, 255, 255, 0.62) 0%,
+      transparent 68%
+    ),
+    linear-gradient(180deg, #7cc0ec 0%, #aed8f5 32%, #d8eefc 66%, #f2f9fe 100%);
 
-  --red: #be3a44;
-  --cyan: #1f7ca8;
-  --magenta: #c43663;
-  --sunflower: #c2882b;
+  --red: #c93b4b;
+  --cyan: #1580c2;
+  --magenta: #c43668;
+  --sunflower: #e6a92e;
 
-  --background: #f6f4ee;
-  --foreground: #1a1e28;
-  --accent: #9a6318;
-  --accent-foreground: #fffdf9;
-  --muted: #eeebe3;
-  --muted-foreground: #565f70;
-  --border: rgba(24, 30, 44, 0.12);
+  --background: #d8ecfa;
+  --foreground: #12233b;
+  --accent: #186db0;
+  --accent-foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.54);
+  --muted-foreground: #3b5575;
+  --border: rgba(22, 62, 112, 0.15);
+}
+
+/* 浅色阅读页：柔和云雾遮罩，保留天蓝边际氛围同时确保长文阅读舒适不刺眼 */
+html[data-theme="light"][data-reading-page="true"] body {
+  background-image:
+    radial-gradient(
+      85% 55% at 84% 4%,
+      rgba(255, 255, 255, 0.88) 0%,
+      transparent 65%
+    ),
+    linear-gradient(180deg, #a8d5f3 0%, #d4eaf9 26%, #ebf5fc 58%, #f7fbff 100%);
 }

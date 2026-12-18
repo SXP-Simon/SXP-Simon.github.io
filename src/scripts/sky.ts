@@ -1,9 +1,18 @@
 /**
- * 星空与白羽画布：夜色模式下闪烁的微弱星点与偶发流星，以及昼夜缓缓飘落的白羽。
- * 阅读页通过 CSS opacity 自动压暗，不干扰正文阅读。
+ * 昼夜双氛围画布：
+ * - 夜（dark）：闪烁星点、偶发流星与轻柔发光白羽
+ * - 昼（light / 西哈诺与天空）：缓慢漂移的柔和透明白云 + 发光纯白羽毛
  */
 
 type Star = { x: number; y: number; r: number; tw: number; sp: number };
+type Cloud = {
+  x: number;
+  y: number;
+  vx: number;
+  scale: number;
+  alpha: number;
+  puffs: { dx: number; dy: number; r: number }[];
+};
 type Feather = {
   x: number;
   y: number;
@@ -34,6 +43,7 @@ export function initSky() {
   let h = 0;
   let dpr = 1;
   let stars: Star[] = [];
+  let clouds: Cloud[] = [];
   const feathers: Feather[] = [];
   const meteors: Meteor[] = [];
   let mouseX = -9999;
@@ -46,6 +56,27 @@ export function initSky() {
 
   const isNight = () => document.documentElement.dataset.theme !== "light";
 
+  function makeCloud(randomX = true): Cloud {
+    const scale = 0.75 + Math.random() * 1.1;
+    const puffCount = 4 + Math.floor(Math.random() * 3);
+    const puffs = Array.from({ length: puffCount }, (_, idx) => {
+      const spread = (idx - (puffCount - 1) / 2) * 52 * scale;
+      return {
+        dx: spread + (Math.random() - 0.5) * 26 * scale,
+        dy: (Math.random() - 0.5) * 22 * scale - Math.abs(spread) * 0.08,
+        r: (58 + Math.random() * 48) * scale,
+      };
+    });
+    return {
+      x: randomX ? Math.random() * (w + 360) - 180 : -260 * scale,
+      y: h * (0.08 + Math.random() * 0.52),
+      vx: 0.08 + Math.random() * 0.14,
+      scale,
+      alpha: 0.34 + Math.random() * 0.24,
+      puffs,
+    };
+  }
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = window.innerWidth;
@@ -53,6 +84,7 @@ export function initSky() {
     canvas!.width = w * dpr;
     canvas!.height = h * dpr;
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     const count = Math.round((w * h) / 7200);
     stars = Array.from({ length: count }, () => ({
       x: Math.random() * w,
@@ -61,11 +93,14 @@ export function initSky() {
       tw: Math.random() * Math.PI * 2,
       sp: 0.5 + Math.random() * 1.8,
     }));
+
+    const cloudCount = w < 700 ? 4 : 7;
+    clouds = Array.from({ length: cloudCount }, () => makeCloud(true));
   }
 
   function spawnFeather(top = true, kind: Feather["kind"] = "feather") {
     const size =
-      kind === "petal" ? 6 + Math.random() * 7 : 9 + Math.random() * 13;
+      kind === "petal" ? 6 + Math.random() * 7 : 10 + Math.random() * 14;
     feathers.push({
       x: Math.random() * w,
       y: top ? -36 - Math.random() * h * 0.25 : Math.random() * h,
@@ -73,18 +108,35 @@ export function initSky() {
       vy:
         kind === "petal"
           ? 0.68 + Math.random() * 1
-          : 0.22 + Math.random() * 0.36,
+          : 0.22 + Math.random() * 0.38,
       rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.015,
+      vr: (Math.random() - 0.5) * 0.016,
       size,
-      sway: 0.32 + Math.random() * 0.65,
+      sway: 0.34 + Math.random() * 0.68,
       phase: Math.random() * Math.PI * 2,
       kind,
       life: kind === "petal" ? 1 : Infinity,
     });
   }
 
-  const featherTarget = () => (w < 700 ? 5 : 10);
+  const featherTarget = () => (w < 700 ? 6 : 12);
+
+  function drawCloud(cloud: Cloud) {
+    const c = ctx!;
+    const py = cloud.y - scrollY * 0.04;
+    for (const p of cloud.puffs) {
+      const cx = cloud.x + p.dx;
+      const cy = py + p.dy;
+      const grad = c.createRadialGradient(cx, cy, p.r * 0.12, cx, cy, p.r);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${cloud.alpha})`);
+      grad.addColorStop(0.55, `rgba(248, 252, 255, ${cloud.alpha * 0.58})`);
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      c.fillStyle = grad;
+      c.beginPath();
+      c.arc(cx, cy, p.r, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
 
   function drawFeather(f: Feather, night: boolean) {
     const c = ctx!;
@@ -93,7 +145,7 @@ export function initSky() {
     c.rotate(f.rot);
     const s = f.size;
     if (f.kind === "petal") {
-      c.fillStyle = `rgba(226, 180, 109, ${0.82 * Math.min(1, f.life)})`;
+      c.fillStyle = `rgba(226, 180, 109, ${0.84 * Math.min(1, f.life)})`;
       c.shadowColor = "rgba(226,180,109,.65)";
       c.shadowBlur = 7;
       c.beginPath();
@@ -102,24 +154,26 @@ export function initSky() {
       c.restore();
       return;
     }
-    c.shadowColor = night ? "rgba(180,196,230,.55)" : "rgba(80,100,130,.2)";
-    c.shadowBlur = night ? 8 : 4;
+    c.shadowColor = night
+      ? "rgba(180,196,230,.55)"
+      : "rgba(38, 108, 178, 0.28)";
+    c.shadowBlur = night ? 8 : 7;
     c.fillStyle = night
-      ? "rgba(232, 236, 246, 0.62)"
-      : "rgba(96, 110, 136, 0.22)";
+      ? "rgba(232, 236, 246, 0.65)"
+      : "rgba(255, 255, 255, 0.94)";
     c.beginPath();
     c.moveTo(0, -s);
-    c.bezierCurveTo(s * 0.4, -s * 0.58, s * 0.36, s * 0.34, 0, s * 0.78);
-    c.bezierCurveTo(-s * 0.28, s * 0.28, -s * 0.34, -s * 0.52, 0, -s);
+    c.bezierCurveTo(s * 0.42, -s * 0.58, s * 0.38, s * 0.35, 0, s * 0.8);
+    c.bezierCurveTo(-s * 0.3, s * 0.3, -s * 0.36, -s * 0.54, 0, -s);
     c.fill();
     c.shadowBlur = 0;
     c.strokeStyle = night
       ? "rgba(160, 172, 200, 0.45)"
-      : "rgba(110, 125, 150, 0.28)";
-    c.lineWidth = 0.65;
+      : "rgba(128, 176, 220, 0.52)";
+    c.lineWidth = 0.7;
     c.beginPath();
-    c.moveTo(0, -s * 0.92);
-    c.quadraticCurveTo(s * 0.04, 0, 0, s * 1.1);
+    c.moveTo(0, -s * 0.94);
+    c.quadraticCurveTo(s * 0.05, 0, 0, s * 1.14);
     c.stroke();
     c.restore();
   }
@@ -183,6 +237,18 @@ export function initSky() {
         c.stroke();
         if (m.life <= 0) meteors.splice(i, 1);
       }
+    } else {
+      // 昼间：缓慢漂移的柔和白云
+      for (const cloud of clouds) {
+        if (!reduce) {
+          cloud.x += cloud.vx;
+          if (cloud.x > w + 280 * cloud.scale) {
+            cloud.x = -260 * cloud.scale;
+            cloud.y = h * (0.08 + Math.random() * 0.52);
+          }
+        }
+        drawCloud(cloud);
+      }
     }
 
     windX *= 0.96;
@@ -198,8 +264,8 @@ export function initSky() {
         const d2 = dx * dx + dy * dy;
         if (d2 < 110 * 110) {
           const d = Math.sqrt(d2) || 1;
-          f.x += (dx / d) * 1.4;
-          f.y += (dy / d) * 0.7;
+          f.x += (dx / d) * 1.5;
+          f.y += (dy / d) * 0.75;
         }
         if (f.kind === "petal" && f.y > h * 0.75) f.life -= 0.02;
       }
@@ -209,7 +275,7 @@ export function initSky() {
       }
     }
     const featherCount = feathers.filter(f => f.kind === "feather").length;
-    if (!reduce && featherCount < featherTarget() && Math.random() < 0.018) {
+    if (!reduce && featherCount < featherTarget() && Math.random() < 0.02) {
       spawnFeather(true);
     }
 
@@ -238,6 +304,9 @@ export function initSky() {
     const was = running;
     running = !document.hidden;
     if (running && !was && !reduce) requestAnimationFrame(frame);
+  });
+  document.addEventListener("subahibi:theme", () => {
+    if (reduce) requestAnimationFrame(frame);
   });
   document.addEventListener("subahibi:sunflower", () => {
     for (let i = 0; i < 75; i++) spawnFeather(true, "petal");

@@ -68,7 +68,9 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
     height: 100%;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--paper) 46%, transparent);
+    background: color-mix(in srgb, var(--paper) 58%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     transition:
       border-color 0.35s,
       background-color 0.35s;
@@ -86,7 +88,13 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
     z-index: 2;
   }
   .entry-link:hover {
-    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    background: color-mix(in srgb, var(--paper) 84%, transparent);
+  }
+  :global(:root[data-theme="light"]) .entry-link {
+    background: rgba(255, 255, 255, 0.54);
+  }
+  :global(:root[data-theme="light"]) .entry-link:hover {
+    background: rgba(255, 255, 255, 0.78);
   }
   .entry-link:hover::before {
     width: 100%;

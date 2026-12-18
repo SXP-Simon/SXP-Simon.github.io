@@ -30,7 +30,7 @@ const rowB = FRAGMENTS.slice(11);
   <main id="main-content" tabindex="-1">
     <!-- ===== 开场视觉 ===== -->
     <section class="hero" aria-label="首页封面">
-      <div class="hero-bg" aria-hidden="true">
+      <div class="hero-bg hero-bg-night" aria-hidden="true">
         <SceneImage
           frame="at-sunset"
           responsive
@@ -38,6 +38,9 @@ const rowB = FRAGMENTS.slice(11);
           loading="eager"
           fetchpriority="high"
         />
+      </div>
+      <div class="hero-bg hero-bg-day" aria-hidden="true">
+        <SceneImage frame="blue-sky" responsive decorative loading="eager" />
       </div>
       <div class="hero-shade" aria-hidden="true"></div>
 
@@ -176,12 +179,25 @@ const rowB = FRAGMENTS.slice(11);
     inset: 0;
     z-index: -2;
     animation: kenburns 30s ease-in-out infinite alternate;
+    transition: opacity 0.8s ease;
+  }
+  .hero-bg-day {
+    opacity: 0;
+  }
+  :global(:root[data-theme="light"]) .hero-bg-night {
+    opacity: 0;
+  }
+  :global(:root[data-theme="light"]) .hero-bg-day {
+    opacity: 1;
   }
   .hero-bg :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 50% 34%;
+  }
+  .hero-bg-day :global(img) {
+    object-position: 62% 24%;
   }
   @keyframes kenburns {
     from {
@@ -207,6 +223,22 @@ const rowB = FRAGMENTS.slice(11);
         rgba(13, 15, 20, 0.8) 0%,
         rgba(13, 15, 20, 0.36) 50%,
         transparent 80%
+      );
+  }
+  :global(:root[data-theme="light"]) .hero-shade {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(16, 52, 96, 0.42) 0%,
+        rgba(24, 72, 128, 0.1) 42%,
+        rgba(174, 216, 245, 0.55) 82%,
+        var(--bg) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(14, 42, 82, 0.62) 0%,
+        rgba(18, 56, 102, 0.28) 46%,
+        transparent 76%
       );
   }
   .hero-inner {
