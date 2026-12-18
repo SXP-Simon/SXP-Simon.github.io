@@ -48,7 +48,7 @@ const chapterTitle = (slug: string) =>
     )
   }
 
-  <ul class="grid">
+  <ul class="gallery-masonry">
     {
       items.map((f, i) => {
         const art = frames[f.frame];
@@ -371,17 +371,31 @@ const chapterTitle = (slug: string) =>
     transform: translateX(-50%) rotate(45deg) scale(1);
   }
 
-  /* ---------- Masonry Grid ---------- */
-  .grid {
+  /* ---------- Masonry Wall ---------- */
+  .gallery-masonry {
+    display: block;
     list-style: none;
     margin: 0;
     padding: 0;
     columns: 3 280px;
-    column-gap: 1.1rem;
+    column-gap: 1.2rem;
   }
   .item {
+    display: inline-block;
+    width: 100%;
     break-inside: avoid;
-    margin-bottom: 1.1rem;
+    page-break-inside: avoid;
+    margin-bottom: 1.2rem;
+  }
+  @media (max-width: 960px) {
+    .gallery-masonry {
+      columns: 2 240px;
+    }
+  }
+  @media (max-width: 560px) {
+    .gallery-masonry {
+      columns: 1;
+    }
   }
   .item[hidden] {
     display: none;
