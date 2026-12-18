@@ -34,9 +34,10 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
       {
         tags.map(({ tag, tagName }) => (
           <li>
-            <a href={url(`tags/${tag}`)} class="tag-pill">
-              <span class="name">{tagName}</span>
-              <sup class="mono">{counts.get(tag) ?? 0}</sup>
+            <a href={url(`tags/${tag}`)} class="tag-item">
+              <span class="hash dot">#</span>
+              <span class="name mincho">{tagName}</span>
+              <sup class="dot">{counts.get(tag) ?? 0}</sup>
             </a>
           </li>
         ))
@@ -54,29 +55,47 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 1.1rem 2rem;
   }
-  .tag-pill {
+  .tag-item {
+    position: relative;
     display: inline-flex;
     align-items: baseline;
-    gap: 0.35rem;
-    padding: 0.45rem 0.95rem;
-    border: 1px solid var(--line);
-    background: transparent;
+    gap: 0.25rem;
+    padding-bottom: 0.35rem;
     color: var(--ink);
-    font-size: 0.9rem;
-    transition:
-      border-color 0.22s,
-      color 0.22s,
-      transform 0.22s var(--ease);
+    font-size: 1.05rem;
+    transition: color 0.22s ease;
   }
-  .tag-pill:hover {
-    border-color: var(--accent);
+  .tag-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+  .tag-item:hover {
     color: var(--accent);
-    transform: translateY(-2px);
+  }
+  .tag-item:hover::after {
+    transform: scaleX(1);
+  }
+  .hash {
+    color: var(--accent);
+    font-size: 0.88rem;
+    opacity: 0.8;
+  }
+  .name {
+    letter-spacing: 0.05em;
   }
   sup {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: var(--ink-faint);
+    margin-left: 0.1rem;
   }
 </style>

@@ -34,20 +34,27 @@ const pageTags = Array.from(new Set(page.data.flatMap(post => post.data.tags)));
     <section class="section-block posts-section" data-posts-filter>
       <div class="container-wide">
         <div class="toolbar">
-          <div class="filter-pills" role="toolbar" aria-label="按标签筛选">
-            <button type="button" class="pill active" data-tag-filter="all">
-              全部 <sup>{page.data.length}</sup>
+          <div class="filter-strip" role="toolbar" aria-label="按标签筛选">
+            <button
+              type="button"
+              class="tab active mincho"
+              data-tag-filter="all"
+            >
+              全部<sup class="dot">{page.data.length}</sup>
             </button>
             {
               pageTags.map(tag => (
-                <button type="button" class="pill" data-tag-filter={tag}>
-                  {tag}
+                <button type="button" class="tab" data-tag-filter={tag}>
+                  <span class="slash" aria-hidden="true">
+                    /
+                  </span>
+                  <span>{tag}</span>
                 </button>
               ))
             }
           </div>
 
-          <a class="section-more" href={url("tags")}>全部标签 →</a>
+          <a class="section-more dot" href={url("tags")}>标签索引 →</a>
         </div>
 
         {
@@ -119,47 +126,74 @@ const pageTags = Array.from(new Set(page.data.flatMap(post => post.data.tags)));
 
 <style>
   .posts-section {
-    padding-top: clamp(2rem, 4.5vw, 3rem);
+    padding-top: clamp(1.8rem, 4vw, 2.8rem);
   }
   .toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem 1.5rem;
+    gap: 1rem 2rem;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.8rem;
-    padding-bottom: 1.1rem;
+    align-items: baseline;
+    margin-bottom: 2.2rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--line);
   }
-  .filter-pills {
+  .filter-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    align-items: baseline;
+    gap: 0.35rem 0.25rem;
+    flex: 1;
+    min-width: 0;
   }
-  .pill {
-    padding: 0.34em 0.85em;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
+  .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.25rem 0.45rem 0.45rem;
+    border: 0;
+    background: transparent;
     color: var(--ink-dim);
-    font-size: 0.82rem;
-    transition: all 0.2s;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    transition: color 0.2s ease;
   }
-  .pill:hover {
-    border-color: var(--accent);
+  .tab .slash {
+    color: var(--ink-faint);
+    opacity: 0.45;
+    margin-right: 0.15rem;
+    user-select: none;
+  }
+  .tab sup {
+    font-size: 0.65rem;
+    color: var(--accent);
+    margin-left: 0.1rem;
+  }
+  .tab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    background: var(--red);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    transition: transform 0.24s var(--ease);
+  }
+  .tab:hover {
     color: var(--ink);
   }
-  .pill.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-foreground);
+  .tab.active {
+    color: var(--accent);
+    font-weight: 700;
   }
-  .pill sup {
-    font-size: 0.7em;
-    opacity: 0.72;
+  .tab.active::after {
+    transform: translateX(-50%) rotate(45deg) scale(1);
   }
+
   .featured-wrap {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.6rem;
   }
   .featured-wrap[hidden],
   .posts-grid > div[hidden] {
@@ -168,6 +202,6 @@ const pageTags = Array.from(new Set(page.data.flatMap(post => post.data.tags)));
   .posts-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 1.25rem;
+    gap: 1.6rem;
   }
 </style>
