@@ -126,7 +126,7 @@ export const FRAGMENTS: readonly Fragment[] = [
   {
     id: "night-piano",
     frame: "night-piano",
-    caption: "「这曲《梦幻的鱼》，为一切不合时宜者而作。」",
+    caption: "「此曲为一切不合时宜者而作。」",
     chapters: ["sunflower-night", "cyrano"],
   },
   {
