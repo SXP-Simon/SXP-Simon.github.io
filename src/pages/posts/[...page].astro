@@ -1,11 +1,12 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Main from "@/components/Main.astro";
-import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import PostCard from "@/components/PostCard.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
@@ -17,21 +18,189 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
-
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+
+const pageTags = Array.from(new Set(page.data.flatMap(post => post.data.tags)));
+const startNumber = page.total - page.start;
 ---
 
 <Layout title={`${t.pages.postsTitle} | ${config.site.title}`}>
-  <Header />
+  <Header transparent />
 
-  <Main pageTitle={t.pages.postsTitle}>
-    <ul>
-      {page.data.map(data => <Card {...data} />)}
-    </ul>
-  </Main>
+  <main id="main-content" tabindex="-1">
+    <PageHero
+      frame="reading-room"
+      eyebrow="Transmissions"
+      title={t.pages.postsTitle}
+      sub={`Diary & Engineering Notes — ${page.total} records`}
+      compact
+    />
 
-  <Pagination {page} />
+    <section class="section-block posts-section" data-posts-filter>
+      <div class="container-wide">
+        <div class="toolbar">
+          <div
+            class="filter-pills"
+            role="toolbar"
+            aria-label="按标签筛选本页文章"
+          >
+            <button type="button" class="pill active dot" data-tag-filter="all">
+              全部 <sup>{page.data.length}</sup>
+            </button>
+            {
+              pageTags.map(tag => (
+                <button type="button" class="pill dot" data-tag-filter={tag}>
+                  #{tag}
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="toolbar-links dot">
+            <a href={url("tags")}>全部标签 →</a>
+            <button type="button" data-open-cmd>⌘K 检索</button>
+          </div>
+        </div>
+
+        {
+          page.currentPage === 1 && page.data[0] ? (
+            <>
+              <div
+                class="featured-wrap"
+                data-filter-item
+                data-item-tags={page.data[0].data.tags.join(",")}
+              >
+                <PostCard
+                  post={page.data[0]}
+                  index={startNumber}
+                  variant="row"
+                />
+              </div>
+              <div class="posts-grid">
+                {page.data.slice(1).map((post, i) => (
+                  <div
+                    data-filter-item
+                    data-item-tags={post.data.tags.join(",")}
+                  >
+                    <PostCard post={post} index={startNumber - 1 - i} />
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div class="posts-grid">
+              {page.data.map((post, i) => (
+                <div data-filter-item data-item-tags={post.data.tags.join(",")}>
+                  <PostCard post={post} index={startNumber - i} />
+                </div>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <Pagination {page} />
+  </main>
 
   <Footer noMarginTop={page.lastPage > 1} />
 </Layout>
+
+<script>
+  function setupPostFilters() {
+    const root = document.querySelector<HTMLElement>("[data-posts-filter]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const buttons =
+      root.querySelectorAll<HTMLButtonElement>("[data-tag-filter]");
+    const items = root.querySelectorAll<HTMLElement>("[data-filter-item]");
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.tagFilter!;
+        buttons.forEach(b => b.classList.toggle("active", b === btn));
+        items.forEach(item => {
+          const tags = (item.dataset.itemTags ?? "").split(",");
+          item.hidden = !(tag === "all" || tags.includes(tag));
+          item.querySelector(".reveal")?.classList.add("is-in");
+        });
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupPostFilters);
+  setupPostFilters();
+</script>
+
+<style>
+  .posts-section {
+    padding-top: clamp(2rem, 5vw, 3.6rem);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pill {
+    padding: 0.36em 0.85em;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-dim);
+    font-size: 0.74rem;
+    transition: all 0.25s;
+  }
+  .pill:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .pill sup {
+    font-size: 0.68em;
+    opacity: 0.75;
+  }
+  .toolbar-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+  }
+  .toolbar-links a:hover,
+  .toolbar-links button:hover {
+    color: var(--accent);
+  }
+  .toolbar-links button {
+    border: 1px solid var(--line);
+    padding: 0.3em 0.65em;
+    background: transparent;
+  }
+  .featured-wrap {
+    margin-bottom: 1.4rem;
+  }
+  .featured-wrap[hidden],
+  .posts-grid > div[hidden] {
+    display: none;
+  }
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.4rem;
+  }
+</style>

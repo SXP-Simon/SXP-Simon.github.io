@@ -1,0 +1,195 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import SceneImage from "@/components/SceneImage.astro";
+import { CHAPTERS, fragmentsOf } from "@/data/subahibi";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+---
+
+<Layout
+  title={`五个章节 · Chapters | ${config.site.title}`}
+  description="夜晚的向日葵、我只想拥抱她、文学少女与化学少女、西哈诺与银河铁道之夜。"
+>
+  <Header transparent />
+
+  <main id="main-content" tabindex="-1">
+    <PageHero
+      frame="dusk-roof"
+      eyebrow="Chapters"
+      title="五个章节"
+      sub="Five discontinuous existences"
+    />
+
+    <section class="section-block">
+      <div class="container-wide chapter-list">
+        {
+          CHAPTERS.map((c, idx) => {
+            const count = fragmentsOf(c.slug).length;
+            return (
+              <article
+                class="chapter-card reveal"
+                style={`--c:${c.accent};--d:${idx * 0.08}s`}
+              >
+                <a
+                  href={url(`chapters/${c.slug}`)}
+                  class="chapter-cover rgb-split"
+                >
+                  <SceneImage frame={c.cover} variant="mobile" decorative />
+                  <span class="chapter-no en">{c.no}</span>
+                </a>
+                <div class="chapter-body">
+                  <p class="dot chapter-meta">
+                    <span>CHAPTER {c.no}</span>
+                    <span>{count} FRAGMENTS</span>
+                  </p>
+                  <h2 class="mincho chapter-title">
+                    <a href={url(`chapters/${c.slug}`)}>
+                      <span class="glitch" data-text={c.title}>
+                        {c.title}
+                      </span>
+                    </a>
+                  </h2>
+                  <p class="en chapter-en">
+                    {c.jp} · {c.en}
+                  </p>
+                  <p class="chapter-lead mincho">{c.lead}</p>
+                  <p class="chapter-desc">{c.body[1]}</p>
+                  <div class="chapter-actions">
+                    <a class="denpa-btn" href={url(`chapters/${c.slug}`)}>
+                      阅读本章 <span class="arrow">→</span>
+                    </a>
+                    <a
+                      class="denpa-btn ghost-btn"
+                      href={`${url("broadcast")}?scene=${c.sceneIndex}`}
+                    >
+                      进入夜間放送 <span class="arrow">→</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </section>
+  </main>
+
+  <Footer noMarginTop />
+</Layout>
+
+<style>
+  .chapter-list {
+    display: grid;
+    gap: 1.8rem;
+  }
+  .chapter-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    backdrop-filter: blur(12px);
+    position: relative;
+    transition:
+      border-color 0.35s,
+      box-shadow 0.45s;
+  }
+  .chapter-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px auto -1px -1px;
+    width: 3px;
+    background: var(--c);
+    box-shadow: 0 0 14px var(--c);
+  }
+  .chapter-card:hover {
+    border-color: color-mix(in srgb, var(--c) 55%, transparent);
+    box-shadow: var(--shadow);
+  }
+  .chapter-cover {
+    position: relative;
+    min-height: 260px;
+    display: block;
+  }
+  .chapter-cover :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chapter-no {
+    position: absolute;
+    top: 1rem;
+    left: 1.15rem;
+    font-size: 2.3rem;
+    line-height: 1;
+    color: var(--c);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    z-index: 2;
+  }
+  .chapter-body {
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    display: grid;
+    gap: 0.55rem;
+    align-content: center;
+  }
+  .chapter-meta {
+    margin: 0;
+    font-size: 0.66rem;
+    color: var(--c);
+    display: flex;
+    justify-content: space-between;
+  }
+  .chapter-title {
+    margin: 0.1rem 0 0;
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  .chapter-en {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: 1rem;
+  }
+  .chapter-lead {
+    margin: 0.35rem 0 0;
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .chapter-desc {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: 0.9rem;
+    line-height: 1.85;
+  }
+  .chapter-actions {
+    margin-top: 0.7rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .chapter-actions .denpa-btn {
+    --c: var(--c);
+  }
+  .ghost-btn {
+    --c: var(--line);
+    color: var(--ink-dim);
+  }
+
+  @media (max-width: 780px) {
+    .chapter-card {
+      grid-template-columns: 1fr;
+    }
+    .chapter-cover {
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+    }
+  }
+</style>

@@ -2,8 +2,11 @@
 import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import Socials from "@/components/Socials.astro";
+import avatar from "@/assets/images/helian-github-avatar.webp";
+import { STATION_META } from "@/data/subahibi";
 import config from "@/config";
 
 const about = await getEntry("pages", "about");
@@ -23,11 +26,231 @@ const { Content } = await render(about);
   ogImage={about.data.ogImage}
   canonicalURL={about.data.canonicalURL}
 >
-  <Header />
+  <Header transparent />
 
-  <Main pageTitle={about.data.title} class="app-prose">
-    <Content />
-  </Main>
+  <main id="main-content" tabindex="-1">
+    <PageHero
+      frame="sunflower-roof"
+      eyebrow="About · Observer"
+      title={about.data.title}
+      sub="Full-stack & Agent Harness Explorer · Subahibi Enthusiast"
+      compact
+    />
 
-  <Footer />
+    <section class="section-block about-wrap">
+      <div class="container-wide about-grid">
+        <aside class="dossier-card reveal">
+          <div class="dossier-head">
+            <img
+              src={avatar.src}
+              width="76"
+              height="76"
+              alt="Helian"
+              class="dossier-avatar"
+            />
+            <div>
+              <p class="dot dossier-kicker">{STATION_META.channel}</p>
+              <h2 class="mincho dossier-name">{STATION_META.brand}</h2>
+              <p class="en dossier-sub">“{STATION_META.motto}”</p>
+            </div>
+          </div>
+
+          <dl class="dossier-specs dot">
+            <div>
+              <dt>STATUS</dt>
+              <dd>ONLINE · 信号良好 ▂▃▅▆█</dd>
+            </div>
+            <div>
+              <dt>FOCUS</dt>
+              <dd>TypeScript · Python · Agent Harness</dd>
+            </div>
+            <div>
+              <dt>FREQ</dt>
+              <dd>{STATION_META.coordinates}</dd>
+            </div>
+            <div>
+              <dt>BGM</dt>
+              <dd>{STATION_META.bgmComposer}《{STATION_META.bgmTitle}》</dd>
+            </div>
+          </dl>
+
+          <div class="dossier-socials">
+            <Socials />
+          </div>
+
+          <div class="egg-manual">
+            <p class="eyebrow">Signal Manual · 电波彩蛋</p>
+            <p class="egg-desc">
+              在任意页面直接键入以下暗号，或点击下方按钮立即触发：
+            </p>
+            <div class="egg-buttons dot">
+              <button type="button" data-trigger-egg="kofuku">
+                kofuku · 向日葵花瓣雨
+              </button>
+              <button type="button" data-trigger-egg="sora">
+                sora · 空に落ちていく
+              </button>
+              <button type="button" data-trigger-egg="alice">
+                alice · 兔子洞漩涡
+              </button>
+              <button type="button" data-trigger-egg="0720">
+                0720 · 不連続存在
+              </button>
+              <button type="button" data-open-cmd> ⌘K · 打开指令面板 </button>
+            </div>
+          </div>
+        </aside>
+
+        <article class="about-body app-prose reveal max-w-none" style="--d:.1s">
+          <Content />
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <Footer noMarginTop />
 </Layout>
+
+<script>
+  function bindEggTriggers() {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-trigger-egg]")
+      .forEach(btn => {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          document.dispatchEvent(
+            new CustomEvent("subahibi:egg", {
+              detail: btn.dataset.triggerEgg,
+            })
+          );
+        });
+      });
+  }
+  document.addEventListener("astro:page-load", bindEggTriggers);
+  bindEggTriggers();
+</script>
+
+<style>
+  .about-wrap {
+    padding-top: clamp(2rem, 5vw, 3.6rem);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3.5vw, 2.8rem);
+    align-items: start;
+  }
+  .dossier-card {
+    position: sticky;
+    top: 5.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    backdrop-filter: blur(12px);
+    display: grid;
+    gap: 1.3rem;
+  }
+  .dossier-head {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .dossier-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
+    flex: none;
+  }
+  .dossier-kicker {
+    margin: 0;
+    font-size: 0.62rem;
+    color: var(--accent);
+  }
+  .dossier-name {
+    margin: 0.15rem 0 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .dossier-sub {
+    margin: 0.1rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-dim);
+  }
+  .dossier-specs {
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+    padding-block: 1rem;
+    border-block: 1px dashed var(--line);
+    font-size: 0.7rem;
+  }
+  .dossier-specs div {
+    display: grid;
+    gap: 0.12rem;
+  }
+  .dossier-specs dt {
+    color: var(--ink-faint);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+  }
+  .dossier-specs dd {
+    margin: 0;
+    color: var(--ink);
+  }
+  .dossier-socials {
+    display: flex;
+    align-items: center;
+  }
+  .egg-manual {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.65rem;
+  }
+  .egg-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    line-height: 1.7;
+  }
+  .egg-buttons {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .egg-buttons button {
+    text-align: left;
+    padding: 0.48rem 0.72rem;
+    font-size: 0.7rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper-solid) 65%, transparent);
+    color: var(--ink);
+    transition:
+      border-color 0.25s,
+      color 0.25s;
+  }
+  .egg-buttons button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .about-body {
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (max-width: 900px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .dossier-card {
+      position: static;
+    }
+  }
+</style>

@@ -52,13 +52,11 @@ type AdjacentPost = {
   filePath: string | undefined;
 } | null;
 
-type Props = {
+const { post, prevPost, nextPost } = Astro.props as {
   post: CollectionEntry<"posts">;
   prevPost: AdjacentPost;
   nextPost: AdjacentPost;
 };
-
-const { post, prevPost, nextPost } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 
 const {
@@ -114,27 +112,47 @@ const ogImage = ogImageUrl
   <main
     id="main-content"
     class:list={[
-      "app-layout xl:max-w-6xl w-full min-w-0 overflow-x-clip",
+      "app-layout w-full min-w-0 overflow-x-clip xl:max-w-6xl",
       { "mt-8": !config.features.showBackButton },
     ]}
     data-pagefind-body
   >
     <header class="article-heading">
-      <p class="eyebrow">Entry · 手记{tags[0] && <span class="kicker-tag">/ {tags[0]}</span>}</p>
-      <h1
-        class="article-title"
-      >
+      <p class="eyebrow">
+        Entry · 手记{tags[0] && <span class="kicker-tag">/ {tags[0]}</span>}
+      </p>
+      <h1 class="article-title">
         {title}
       </h1>
 
-      <div class="article-meta mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+      <div
+        class="article-meta text-muted-foreground mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+      >
         <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
         {
           readingTime && (
             <>
-              <span aria-hidden="true" class="opacity-60">•</span>
+              <span aria-hidden="true" class="opacity-60">
+                •
+              </span>
               <span class="inline-flex items-center gap-1">
-                <svg class="size-4 text-accent inline-block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <svg
+                  class="text-accent inline-block size-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <>
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </>
+                </svg>
                 <span>{readingTime}</span>
               </span>
             </>
@@ -143,9 +161,30 @@ const ogImage = ogImageUrl
         {
           wordCountStr && (
             <>
-              <span aria-hidden="true" class="opacity-60">•</span>
+              <span aria-hidden="true" class="opacity-60">
+                •
+              </span>
               <span class="inline-flex items-center gap-1">
-                <svg class="size-4 text-accent inline-block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <svg
+                  class="text-accent inline-block size-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <>
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                  </>
+                </svg>
                 <span>{wordCountStr}</span>
               </span>
             </>
@@ -161,18 +200,29 @@ const ogImage = ogImageUrl
           |
         </span>
         <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+        <button
+          type="button"
+          class="reading-fx-pill dot"
+          data-fx-toggle
+          data-state="denpa"
+          aria-pressed="true"
+          title="切换电波氛围与纯净阅读模式"
+        >
+          <span class="fx-on">電波模式 · 点击切换纯净阅读</span>
+          <span class="fx-off">纯净阅读 · 点击恢复电波氛围</span>
+        </button>
       </div>
     </header>
 
-    <div class="relative xl:flex xl:items-start xl:gap-10 w-full min-w-0">
-      <div class="min-w-0 flex-1 w-full max-w-full">
+    <div class="relative w-full min-w-0 xl:flex xl:items-start xl:gap-10">
+      <div class="article-surface w-full max-w-full min-w-0 flex-1">
         {/* Mobile / Tablet Collapsible TOC */}
         <TableOfContents {headings} variant="inline" />
 
         <article
           id="article"
           class:list={[
-            "mt-6 w-full min-w-0 max-w-full overflow-x-clip",
+            "mt-6 w-full max-w-full min-w-0 overflow-x-clip",
             "app-prose max-w-full",
             "prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
           ]}
@@ -187,7 +237,11 @@ const ogImage = ogImageUrl
         <BackToTopButton />
 
         <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-          {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
+          {
+            tags.map(tag => (
+              <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+            ))
+          }
         </ul>
 
         <ShareLinks />
@@ -205,17 +259,91 @@ const ogImage = ogImageUrl
 </PostLayout>
 
 <style>
-  .article-heading { position: relative; margin: 1.8rem 0; padding: 0 0 1.9rem; border-bottom: 1px solid var(--border); }
-  .article-heading::before { content: ""; position: absolute; left: 0; bottom: -1px; width: min(14rem, 45%); height: 1px; background: linear-gradient(90deg, var(--accent), transparent); transform-origin: left; animation: station-sweep .9s cubic-bezier(.22,1,.36,1) .15s both; }
-  .article-heading::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
-  .article-heading .eyebrow { margin-bottom: 1rem; }
-  .kicker-tag { margin-left: .5rem; letter-spacing: .12em; text-transform: none; color: var(--muted-foreground); }
-  .article-title { max-width: 59rem; font: 400 clamp(2.15rem, 4.2vw, 3.5rem)/1.38 var(--station-display, var(--station-serif)); overflow-wrap: anywhere; }
-  @media (prefers-reduced-motion: reduce) { .article-heading::before { animation: none; } }
-  .article-meta { font-size: .8rem; }
-  .article-meta :global(time) { font: .78rem/1.5 var(--station-mono); }
-  #article { font-size: clamp(1rem, 1.15vw, 1.08rem); }
-  #main-content { padding-bottom: 3.5rem; }
+  .article-heading {
+    position: relative;
+    margin: 1.8rem 0;
+    padding: 0 0 1.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .article-heading::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: min(14rem, 45%);
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    transform-origin: left;
+    animation: station-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  .article-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+  .article-heading .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .kicker-tag {
+    margin-left: 0.5rem;
+    letter-spacing: 0.12em;
+    text-transform: none;
+    color: var(--muted-foreground);
+  }
+  .article-title {
+    max-width: 59rem;
+    font: 400 clamp(2.15rem, 4.2vw, 3.5rem)/1.38
+      var(--station-display, var(--station-serif));
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .article-heading::before {
+      animation: none;
+    }
+  }
+  .article-meta {
+    font-size: 0.8rem;
+  }
+  .article-meta :global(time) {
+    font: 0.78rem/1.5 var(--station-mono);
+  }
+  #article {
+    font-size: clamp(1rem, 1.15vw, 1.08rem);
+  }
+  #main-content {
+    padding-bottom: 3.5rem;
+  }
+  .article-surface {
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: clamp(1.2rem, 3vw, 2.4rem);
+  }
+  .reading-fx-pill {
+    margin-left: auto;
+    font-size: 0.68rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-dim);
+    transition:
+      border-color 0.25s,
+      color 0.25s;
+  }
+  .reading-fx-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .reading-fx-pill[data-state="denpa"] .fx-off,
+  .reading-fx-pill[data-state="calm"] .fx-on {
+    display: none;
+  }
 </style>
 
 <script is:inline data-astro-rerun>

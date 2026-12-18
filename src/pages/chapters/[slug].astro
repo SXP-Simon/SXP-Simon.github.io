@@ -1,0 +1,269 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import GalleryGrid from "@/components/GalleryGrid.astro";
+import { CHAPTERS, fragmentsOf } from "@/data/subahibi";
+import { scenes } from "@/data/broadcast";
+import config from "@/config";
+
+export function getStaticPaths() {
+  return CHAPTERS.map((c, i) => ({
+    params: { slug: c.slug },
+    props: {
+      chapter: c,
+      prev: CHAPTERS[i - 1] ?? null,
+      next: CHAPTERS[i + 1] ?? null,
+    },
+  }));
+}
+
+const { chapter: c, prev, next } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+
+const frags = fragmentsOf(c.slug);
+const scene = scenes[c.sceneIndex];
+const lines = scene?.lines ?? [];
+---
+
+<Layout
+  title={`${c.title} · Chapter ${c.no} | ${config.site.title}`}
+  description={c.lead}
+  accent={c.accent}
+  forcedTheme={c.forceNight ? "dark" : undefined}
+>
+  <Header transparent />
+
+  <main id="main-content" tabindex="-1">
+    <PageHero
+      frame={c.hero}
+      eyebrow={`Chapter ${c.no}`}
+      title={c.title}
+      sub={c.en}
+    />
+
+    <!-- Chapter Literary Essay -->
+    <section class="section-block intro">
+      <div class="container-wide intro-grid">
+        <p class="jp vertical mincho reveal">{c.jp}</p>
+        <div class="reveal" style="--d:.1s">
+          <p class="lead mincho">{c.lead}</p>
+          {c.body.map(t => <p class="para">{t}</p>)}
+          <div class="intro-actions">
+            <a
+              class="denpa-btn"
+              href={`${url("broadcast")}?scene=${c.sceneIndex}`}
+            >
+              全屏进入本章夜間放送 <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter Interactive Monologue Lines -->
+    {
+      lines.length > 0 && (
+        <section class="section-block tight">
+          <div class="container-wide">
+            <div class="section-head reveal">
+              <div>
+                <p class="eyebrow">Monologue</p>
+                <h2 class="section-title">
+                  本章台词抄录
+                  <small>{lines.length} lines from the broadcast</small>
+                </h2>
+              </div>
+            </div>
+
+            <ol class="script-list reveal">
+              {lines.map((line, i) => (
+                <li class="script-item">
+                  <span class="script-no dot">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div class="script-text">
+                    {line.speaker && (
+                      <span class="script-speaker dot">{line.speaker}</span>
+                    )}
+                    <p class="mincho">{line.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Chapter CG Fragments -->
+    <section class="section-block tight">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Fragments</p>
+            <h2 class="section-title">
+              本章欠片<small>{frags.length} fragments</small>
+            </h2>
+          </div>
+        </div>
+        <GalleryGrid items={frags} />
+      </div>
+    </section>
+
+    <nav class="container-wide chap-nav" aria-label="章节导航">
+      {
+        prev ? (
+          <a href={url(`chapters/${prev.slug}`)} style={`--c:${prev.accent}`}>
+            <span class="dot">← {prev.no}</span>
+            <strong class="mincho">{prev.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a
+            href={url(`chapters/${next.slug}`)}
+            class="next"
+            style={`--c:${next.accent}`}
+          >
+            <span class="dot">{next.no} →</span>
+            <strong class="mincho">{next.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </main>
+
+  <Footer noMarginTop />
+</Layout>
+
+<style>
+  .intro-grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 44rem);
+    gap: clamp(2rem, 6vw, 5rem);
+    justify-content: center;
+    align-items: start;
+  }
+  .jp {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-shadow: 0 0 20px color-mix(in srgb, var(--accent) 50%, transparent);
+    max-height: 70vh;
+  }
+  .lead {
+    font-size: clamp(1.28rem, 2.5vw, 1.78rem);
+    line-height: 1.7;
+    margin: 0 0 1.4rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .para {
+    color: var(--ink-dim);
+    margin: 0 0 1rem;
+    line-height: 2.08;
+  }
+  .intro-actions {
+    margin-top: 1.8rem;
+  }
+  .tight {
+    padding-top: 0;
+  }
+
+  .script-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .script-item {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1.15rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 68%, transparent);
+    backdrop-filter: blur(8px);
+    align-items: baseline;
+  }
+  .script-no {
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+  .script-speaker {
+    display: inline-block;
+    font-size: 0.68rem;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    padding: 0.1em 0.55em;
+    margin-bottom: 0.45rem;
+  }
+  .script-text p {
+    margin: 0;
+    white-space: pre-line;
+    font-size: 1.06rem;
+    line-height: 1.95;
+    color: var(--ink);
+  }
+
+  .chap-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding-bottom: 2.5rem;
+  }
+  .chap-nav a {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    backdrop-filter: blur(10px);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.4s;
+  }
+  .chap-nav a:hover {
+    border-color: var(--c);
+    box-shadow: 0 0 30px -10px var(--c);
+  }
+  .chap-nav .next {
+    text-align: right;
+  }
+  .chap-nav span {
+    font-size: 0.7rem;
+    color: var(--c);
+  }
+  .chap-nav strong {
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+  }
+
+  @media (max-width: 700px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+    }
+    .jp {
+      writing-mode: horizontal-tb;
+    }
+    .chap-nav {
+      grid-template-columns: 1fr;
+    }
+    .script-item {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 1rem 0.75rem;
+    }
+  }
+</style>

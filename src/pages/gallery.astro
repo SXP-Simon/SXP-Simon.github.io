@@ -1,0 +1,33 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import GalleryGrid from "@/components/GalleryGrid.astro";
+import { FRAGMENTS } from "@/data/subahibi";
+import config from "@/config";
+---
+
+<Layout
+  title={`欠片画廊 · Gallery | ${config.site.title}`}
+  description="素晴日二十一帧视觉欠片，支持按五个章节筛选与键盘灯箱浏览。"
+>
+  <Header transparent />
+
+  <main id="main-content" tabindex="-1">
+    <PageHero
+      frame="night-piano"
+      eyebrow="Fragments"
+      title="欠片画廊"
+      sub={`${FRAGMENTS.length} pieces of a summer that never ends`}
+    />
+
+    <section class="section-block">
+      <div class="container-wide">
+        <GalleryGrid items={FRAGMENTS} filters />
+      </div>
+    </section>
+  </main>
+
+  <Footer noMarginTop />
+</Layout>

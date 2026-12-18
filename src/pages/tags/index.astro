@@ -1,29 +1,90 @@
 ---
 import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Tag from "@/components/Tag.astro";
 import { getUniqueTags } from "@/utils/getUniqueTags";
+import { slugifyStr } from "@/utils/slugify";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
 const tags = getUniqueTags(posts);
 
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const raw of post.data.tags) {
+    const slug = slugifyStr(raw);
+    counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  }
+}
+
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
 ---
 
 <Layout title={`${t.pages.tagsTitle} | ${config.site.title}`}>
   <Header />
 
   <Main pageTitle={t.pages.tagsTitle}>
-    <ul class="flex flex-wrap gap-2.5">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
+    <ul class="tag-constellation">
+      {
+        tags.map(({ tag, tagName }) => (
+          <li>
+            <a href={url(`tags/${tag}`)} class="tag-pill dot">
+              <span class="hash">#</span>
+              <span class="mincho name">{tagName}</span>
+              <sup>{counts.get(tag) ?? 0}</sup>
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </Main>
 
   <Footer />
 </Layout>
+
+<style>
+  .tag-constellation {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .tag-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper-solid) 65%, transparent);
+    color: var(--ink);
+    transition:
+      border-color 0.25s,
+      transform 0.25s var(--ease),
+      color 0.25s;
+  }
+  .tag-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .hash {
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .name {
+    font-size: 0.96rem;
+    letter-spacing: 0.06em;
+  }
+  sup {
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+  }
+</style>

@@ -2,13 +2,13 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import LinkButton from "@/components/LinkButton.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
 ---
 
 <Layout title={`${t.notFound.title} | ${config.site.title}`}>
@@ -16,21 +16,31 @@ const t = useTranslations(locale);
 
   <main
     id="main-content"
-    class="app-layout my-1 flex flex-1 items-center justify-center"
+    class="container-wide flex flex-1 items-center justify-center py-16"
   >
-    <div class="lost mb-14 flex flex-col items-center justify-center">
-      <span class="ghost" aria-hidden="true">404</span>
-      <p class="eyebrow">Signal Lost · 信号中断</p>
-      <h1>{t.notFound.message}</h1>
+    <div class="lost">
+      <span class="ghost en" aria-hidden="true">404</span>
+      <p class="eyebrow">Signal Lost · 不連続存在</p>
+      <h1 class="mincho">
+        <span class="glitch" data-text={t.notFound.message}
+          >{t.notFound.message}</span
+        >
+      </h1>
       <p class="lost-line">
         列车驶过了不存在的站台。<br />这一页，也许还在某个不連続的夜里。
       </p>
-      <LinkButton
-        href={getRelativeLocaleUrl(locale, "")}
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
-      >
-        {t.notFound.goHome}
-      </LinkButton>
+      <div class="lost-actions">
+        <a href={url("")} class="denpa-btn">
+          {t.notFound.goHome}
+          <span class="arrow">→</span>
+        </a>
+        <a href={url("posts")} class="denpa-btn ghost-btn">
+          浏览全部手记 <span class="arrow">→</span>
+        </a>
+        <button type="button" class="denpa-btn ghost-btn" data-open-cmd>
+          ⌘K 打开检索
+        </button>
+      </div>
     </div>
   </main>
 
@@ -42,55 +52,46 @@ const t = useTranslations(locale);
     position: relative;
     isolation: isolate;
     text-align: center;
-    padding-top: 4rem;
+    padding-block: 3.5rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
   }
   .ghost {
     position: absolute;
-    top: 50%;
+    top: 46%;
     left: 50%;
     z-index: -1;
-    transform: translate(-50%, -58%);
-    font: 400 clamp(9rem, 28vw, 20rem)/1 var(--station-display, var(--station-serif));
+    transform: translate(-50%, -56%);
+    font-size: clamp(9rem, 26vw, 20rem);
+    line-height: 1;
     letter-spacing: 0.06em;
     color: transparent;
-    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 32%, transparent);
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 34%, transparent);
     user-select: none;
   }
-  .eyebrow {
-    margin-bottom: 1.2rem;
-  }
   h1 {
-    font: 400 clamp(2.9rem, 8vw, 6rem)/1.25
-      var(--station-display, var(--station-serif));
-    color: var(--accent);
-    animation: flicker 5s steps(1) infinite;
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 7vw, 4.8rem);
+    line-height: 1.2;
+    color: var(--ink);
   }
   .lost-line {
-    margin-top: 1rem;
-    font: 400 0.95rem/2 var(--station-serif);
-    color: var(--muted-foreground);
+    margin: 0;
+    font: 400 0.98rem/2 var(--font-body);
+    color: var(--ink-dim);
     letter-spacing: 0.06em;
   }
-  @keyframes flicker {
-    0%,
-    100% {
-      opacity: 1;
-      text-shadow: none;
-    }
-    92% {
-      opacity: 0.86;
-      text-shadow:
-        -2px 0 color-mix(in srgb, var(--accent) 45%, transparent),
-        2px 0 color-mix(in srgb, var(--foreground) 20%, transparent);
-    }
-    94% {
-      opacity: 1;
-      text-shadow: none;
-    }
+  .lost-actions {
+    margin-top: 1.2rem;
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
   }
-  @media (prefers-reduced-motion: reduce) {
-    h1 {
-      animation: none;
-    }
+  .ghost-btn {
+    --c: var(--line);
+    color: var(--ink-dim);
   }
 </style>

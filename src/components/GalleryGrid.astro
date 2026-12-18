@@ -1,0 +1,382 @@
+---
+import SceneImage from "@/components/SceneImage.astro";
+import { frames } from "@/data/frames";
+import { CHAPTERS, type Fragment } from "@/data/subahibi";
+
+interface Props {
+  items: readonly Fragment[];
+  filters?: boolean;
+}
+const { items, filters = false } = Astro.props;
+const chapterName = (slug: string) =>
+  CHAPTERS.find(c => c.slug === slug)?.title ?? "";
+---
+
+<div class="gallery" data-gallery>
+  {
+    filters && (
+      <div class="filters" role="toolbar" aria-label="按章节筛选">
+        <button type="button" class="active dot" data-filter="all">
+          全部 <sup>{items.length}</sup>
+        </button>
+        {CHAPTERS.map(c => (
+          <button
+            type="button"
+            class="dot"
+            data-filter={c.slug}
+            style={`--c:${c.accent}`}
+          >
+            {c.no}. {c.title}{" "}
+            <sup>{items.filter(i => i.chapters.includes(c.slug)).length}</sup>
+          </button>
+        ))}
+        <button type="button" class="dot" data-filter="none">
+          欠片 <sup>{items.filter(i => i.chapters.length === 0).length}</sup>
+        </button>
+      </div>
+    )
+  }
+
+  <ul class="grid">
+    {
+      items.map((f, i) => {
+        const art = frames[f.frame];
+        return (
+          <li
+            class="item reveal"
+            data-chapters={f.chapters.join(" ") || "none"}
+            style={`--d:${(i % 4) * 0.06}s`}
+          >
+            <button
+              type="button"
+              class="thumb rgb-split"
+              data-full={art.full}
+              data-local-full={art.local.full}
+              data-caption={f.caption}
+              data-index={i}
+              aria-label={`查看大图：${f.caption}`}
+            >
+              <SceneImage frame={f.frame} variant="mobile" alt={f.caption} />
+              <span class="cap">
+                <span class="dot idx">
+                  FRAGMENT {String(i + 1).padStart(2, "0")}
+                </span>
+                <span class="mincho">{f.caption}</span>
+                {f.chapters.length > 0 && (
+                  <span class="dot ch">
+                    {f.chapters.map(chapterName).join(" / ")}
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <dialog class="lightbox" data-lightbox aria-label="大图灯箱">
+    <button type="button" class="lb-close dot" data-close aria-label="关闭">
+      ✕ CLOSE
+    </button>
+    <button type="button" class="lb-nav prev" data-prev aria-label="上一张">
+      ‹
+    </button>
+    <figure>
+      <img alt="" data-lb-img />
+      <figcaption class="mincho" data-lb-cap></figcaption>
+    </figure>
+    <button type="button" class="lb-nav next" data-next aria-label="下一张">
+      ›
+    </button>
+    <p class="lb-count dot" data-lb-count></p>
+  </dialog>
+</div>
+
+<script>
+  function mountGalleries() {
+    document.querySelectorAll<HTMLElement>("[data-gallery]").forEach(root => {
+      if (root.dataset.bound === "1") return;
+      root.dataset.bound = "1";
+
+      const dialog = root.querySelector<HTMLDialogElement>("[data-lightbox]")!;
+      const img = dialog.querySelector<HTMLImageElement>("[data-lb-img]")!;
+      const cap = dialog.querySelector<HTMLElement>("[data-lb-cap]")!;
+      const count = dialog.querySelector<HTMLElement>("[data-lb-count]")!;
+      const thumbs = Array.from(
+        root.querySelectorAll<HTMLButtonElement>(".thumb")
+      );
+      let current = 0;
+
+      img.addEventListener("error", () => {
+        const local = img.dataset.localFallback;
+        if (local && img.getAttribute("src") !== local) {
+          img.src = local;
+        }
+      });
+
+      const visible = () => thumbs.filter(t => !t.closest("li")!.hidden);
+
+      const show = (btn: HTMLButtonElement) => {
+        const list = visible();
+        current = Math.max(0, list.indexOf(btn));
+        dialog.classList.remove("swap");
+        void dialog.offsetWidth;
+        dialog.classList.add("swap");
+        img.dataset.localFallback = btn.dataset.localFull ?? "";
+        img.src = btn.dataset.full!;
+        img.alt = btn.dataset.caption ?? "";
+        cap.textContent = btn.dataset.caption ?? "";
+        count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+      };
+
+      const step = (d: number) => {
+        const list = visible();
+        if (!list.length) return;
+        show(list[(current + d + list.length) % list.length]);
+      };
+
+      thumbs.forEach(t =>
+        t.addEventListener("click", () => {
+          show(t);
+          dialog.showModal();
+        })
+      );
+      dialog
+        .querySelector("[data-close]")!
+        .addEventListener("click", () => dialog.close());
+      dialog
+        .querySelector("[data-prev]")!
+        .addEventListener("click", () => step(-1));
+      dialog
+        .querySelector("[data-next]")!
+        .addEventListener("click", () => step(1));
+      dialog.addEventListener("click", e => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft") step(-1);
+        if (e.key === "ArrowRight") step(1);
+      });
+
+      const buttons = root.querySelectorAll<HTMLButtonElement>("[data-filter]");
+      buttons.forEach(b =>
+        b.addEventListener("click", () => {
+          const f = b.dataset.filter!;
+          buttons.forEach(x => x.classList.toggle("active", x === b));
+          root.querySelectorAll<HTMLLIElement>(".item").forEach(li => {
+            const chs = li.dataset.chapters!.split(" ");
+            li.hidden = !(f === "all" || chs.includes(f));
+            li.classList.add("is-in");
+          });
+        })
+      );
+    });
+  }
+
+  document.addEventListener("astro:page-load", mountGalleries);
+  mountGalleries();
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2.2rem;
+  }
+  .filters button {
+    --c: var(--accent);
+    background: var(--paper);
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    padding: 0.45em 1em;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.28s;
+  }
+  .filters button:hover {
+    color: var(--ink);
+    border-color: var(--c);
+  }
+  .filters button.active {
+    color: #0b0b1e;
+    background: var(--c);
+    border-color: var(--c);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  sup {
+    font-size: 0.68em;
+    opacity: 0.75;
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 3 300px;
+    column-gap: 1.15rem;
+  }
+  .item {
+    break-inside: avoid;
+    margin-bottom: 1.15rem;
+  }
+  .item[hidden] {
+    display: none;
+  }
+  .thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    cursor: zoom-in;
+    color: #fff;
+    text-align: left;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .cap {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 2.4rem 1rem 0.9rem;
+    display: grid;
+    gap: 0.2rem;
+    background: linear-gradient(180deg, transparent, rgba(5, 6, 20, 0.9));
+    transform: translateY(28%);
+    opacity: 0;
+    transition:
+      opacity 0.38s,
+      transform 0.48s var(--ease);
+    z-index: 2;
+  }
+  .thumb:hover .cap,
+  .thumb:focus-visible .cap {
+    transform: none;
+    opacity: 1;
+  }
+  .idx {
+    font-size: 0.62rem;
+    color: var(--sunflower);
+  }
+  .cap .mincho {
+    font-size: 0.94rem;
+    line-height: 1.58;
+  }
+  .ch {
+    font-size: 0.6rem;
+    opacity: 0.75;
+  }
+
+  .lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(3, 4, 14, 0.94);
+    color: #fff;
+    overflow: hidden;
+  }
+  .lightbox[open] {
+    display: grid;
+    grid-template-columns: 4rem 1fr 4rem;
+    align-items: center;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  figure {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    max-height: 100vh;
+    padding: 3.5rem 0 2.5rem;
+  }
+  figure img {
+    max-width: 100%;
+    max-height: calc(100vh - 9rem);
+    object-fit: contain;
+    box-shadow: 0 0 80px rgba(120, 140, 255, 0.22);
+  }
+  .swap figure img {
+    animation: lb-in 0.52s steps(5) both;
+  }
+  @keyframes lb-in {
+    0% {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+      filter: hue-rotate(90deg) brightness(2);
+    }
+    60% {
+      opacity: 1;
+      clip-path: inset(0 0 10% 0);
+      transform: translateX(-4px);
+    }
+    100% {
+      clip-path: inset(0);
+      filter: none;
+      transform: none;
+    }
+  }
+  figcaption {
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.88);
+    text-align: center;
+    padding-inline: 1rem;
+  }
+  .lb-nav,
+  .lb-close {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0.65;
+    transition:
+      opacity 0.25s,
+      color 0.25s;
+  }
+  .lb-nav:hover,
+  .lb-close:hover {
+    opacity: 1;
+    color: var(--sunflower);
+  }
+  .lb-nav {
+    font-size: 3rem;
+    height: 100%;
+  }
+  .lb-close {
+    position: absolute;
+    top: 1rem;
+    right: 1.4rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    z-index: 2;
+  }
+  .lb-count {
+    position: absolute;
+    left: 1.4rem;
+    top: 1rem;
+    margin: 0;
+    font-size: 0.75rem;
+    opacity: 0.65;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox[open] {
+      grid-template-columns: 2.5rem 1fr 2.5rem;
+    }
+    .lb-nav {
+      font-size: 2rem;
+    }
+  }
+</style>
