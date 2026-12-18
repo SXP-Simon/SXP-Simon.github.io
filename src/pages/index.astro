@@ -293,14 +293,14 @@ const rowB = FRAGMENTS.slice(11);
     background:
       linear-gradient(
         90deg,
-        rgba(15, 30, 70, 0.72) 0%,
-        rgba(15, 30, 70, 0.36) 46%,
-        transparent 76%
+        rgba(12, 24, 58, 0.76) 0%,
+        rgba(12, 24, 58, 0.4) 48%,
+        transparent 78%
       ),
       linear-gradient(
         180deg,
-        rgba(15, 30, 70, 0.32) 0%,
-        transparent 30%,
+        rgba(10, 18, 48, 0.58) 0%,
+        transparent 28%,
         transparent 74%,
         var(--bg) 100%
       );
@@ -335,11 +335,12 @@ const rowB = FRAGMENTS.slice(11);
   }
   .hero-title .sub {
     display: block;
-    font-size: 0.28em;
+    font-size: clamp(0.92rem, 1.85vw, 1.48rem);
     font-weight: 500;
-    letter-spacing: 0.3em;
+    letter-spacing: 0.2em;
     margin-top: 0.95rem;
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
   }
   @keyframes title-in {
     0% {
@@ -618,20 +619,27 @@ const rowB = FRAGMENTS.slice(11);
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: saturate(1.08) brightness(0.56);
+    filter: saturate(1.04) brightness(0.42);
   }
   .band::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(
-      180deg,
-      var(--bg),
-      transparent 24%,
-      transparent 76%,
-      var(--bg)
-    );
+    background:
+      linear-gradient(
+        90deg,
+        rgba(6, 7, 26, 0.72) 0%,
+        rgba(6, 7, 26, 0.48) 52%,
+        rgba(6, 7, 26, 0.32) 100%
+      ),
+      linear-gradient(
+        180deg,
+        var(--bg),
+        transparent 22%,
+        transparent 78%,
+        var(--bg)
+      );
   }
   .band-inner {
     display: grid;
@@ -658,11 +666,13 @@ const rowB = FRAGMENTS.slice(11);
     font-size: clamp(1.28rem, 2.6vw, 1.95rem);
     line-height: 1.82;
     margin: 0;
+    text-shadow: 0 2px 18px rgba(6, 7, 26, 0.78);
   }
   .band-text .en {
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.86);
     margin: 0;
     font-size: 1.15rem;
+    text-shadow: 0 2px 14px rgba(6, 7, 26, 0.72);
   }
   .band-actions {
     display: flex;
@@ -672,6 +682,8 @@ const rowB = FRAGMENTS.slice(11);
   }
   .band-actions .denpa-btn {
     color: #fff;
+    background: rgba(6, 7, 26, 0.42);
+    backdrop-filter: blur(8px);
     --c: var(--sunflower);
   }
   .band-actions .denpa-btn:hover {
@@ -722,6 +734,10 @@ const rowB = FRAGMENTS.slice(11);
   }
 
   @media (max-width: 760px) {
+    .hero-title .sub {
+      white-space: normal;
+      letter-spacing: 0.14em;
+    }
     .hero-vertical,
     .hud-tr {
       display: none;

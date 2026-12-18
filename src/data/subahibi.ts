@@ -314,13 +314,13 @@ export function resolvePostAtmosphere(
     joined.includes("google") ||
     joined.includes("风控")
   ) {
-    chosen = { frame: "white-wings", chapter: "galactic-railroad" };
+    chosen = { frame: "dusk-roof", chapter: "cyrano" };
   } else if (
     joined.includes("demo") ||
     joined.includes("手册") ||
     joined.includes("排版")
   ) {
-    chosen = { frame: "school-sky", chapter: "bungaku" };
+    chosen = { frame: "star-score", chapter: "embrace" };
   } else if (joined.includes("welcome") || joined.includes("随笔")) {
     chosen = { frame: "flower-bed", chapter: "sunflower-night" };
   } else {

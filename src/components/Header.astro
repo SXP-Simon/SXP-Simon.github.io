@@ -196,8 +196,23 @@ const navItems = [
   .site-header.is-transparent:not(.scrolled) .theme-toggle,
   .site-header.is-transparent:not(.scrolled) .fx-toggle,
   .site-header.is-transparent:not(.scrolled) .hud-cmd {
-    border-color: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(6, 7, 26, 0.34);
+    backdrop-filter: blur(8px);
     color: #fff;
+  }
+  .site-header.is-transparent:not(.scrolled) .theme-toggle .t-day,
+  .site-header.is-transparent:not(.scrolled) .theme-toggle .t-night {
+    color: #fff;
+  }
+  .site-header.is-transparent:not(.scrolled)
+    .theme-toggle[data-state="day"]
+    .t-day,
+  .site-header.is-transparent:not(.scrolled)
+    .theme-toggle[data-state="night"]
+    .t-night {
+    color: var(--sunflower);
+    text-shadow: 0 0 10px rgba(244, 195, 77, 0.8);
   }
 
   .site-header.is-transparent.scrolled {

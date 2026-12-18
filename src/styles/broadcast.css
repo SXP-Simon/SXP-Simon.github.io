@@ -265,7 +265,9 @@
     400 clamp(1.16rem, 1.65vw, 1.75rem)/1.95 "Passage Mincho",
     var(--serif);
   letter-spacing: 0.065em;
-  text-shadow: 0 2px 14px #1d17265c;
+  text-shadow:
+    0 2px 16px rgba(10, 9, 20, 0.85),
+    0 0 28px rgba(10, 9, 20, 0.65);
 }
 .voice-controls {
   display: flex;

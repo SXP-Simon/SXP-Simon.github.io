@@ -304,6 +304,11 @@ const searchHref = url("search");
     });
 
     input.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        dialog!.close();
+        return;
+      }
       if (e.key === "ArrowDown") {
         e.preventDefault();
         if (filtered.length) {
