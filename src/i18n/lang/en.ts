@@ -4,6 +4,9 @@ export default {
   nav: {
     home: "Home",
     posts: "Posts",
+    chapters: "Chapters",
+    broadcast: "Broadcast",
+    gallery: "Gallery",
     tags: "Tags",
     about: "About",
     archives: "Archives",

@@ -4,6 +4,9 @@ export default {
   nav: {
     home: "首页",
     posts: "文章",
+    chapters: "章节",
+    broadcast: "放送",
+    gallery: "画廊",
     tags: "标签",
     about: "关于",
     archives: "归档",
