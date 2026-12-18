@@ -15,6 +15,7 @@ type Props = {
   canonicalURL?: string;
   accent?: string;
   forcedTheme?: "light" | "dark";
+  ambientSky?: boolean;
   hideAudioDock?: boolean;
 };
 
@@ -27,6 +28,7 @@ const {
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
   accent,
   forcedTheme,
+  ambientSky = false,
   hideAudioDock = false,
 } = Astro.props;
 
@@ -43,6 +45,7 @@ const rssHref = getRelativeLocaleUrl(
   lang={Astro.currentLocale ?? site.lang}
   data-theme={forcedTheme ?? "dark"}
   data-forced-theme={forcedTheme}
+  data-sky={ambientSky ? "on" : "off"}
   style={accent ? `--accent:${accent}` : undefined}
   class="overflow-y-scroll scroll-smooth"
 >
@@ -57,22 +60,19 @@ const rssHref = getRelativeLocaleUrl(
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Primary meta -->
     <title>{title}</title>
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content={site.author} />
     <link rel="sitemap" href={getAssetPath("sitemap-index.xml")} />
 
-    <!-- Literary & Denpa Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,600&family=DotGothic16&family=Noto+Serif+SC:wght@400;600;900&family=Shippori+Mincho+B1:wght@500;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap"
     />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={title} />
@@ -80,14 +80,12 @@ const rssHref = getRelativeLocaleUrl(
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
 
-    <!-- Twitter / X -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={socialImageURL} />
 
-    <!-- RSS autodiscovery -->
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -95,7 +93,7 @@ const rssHref = getRelativeLocaleUrl(
       href={new URL(rssHref, Astro.site)}
     />
 
-    <meta name="theme-color" content="#06071a" />
+    <meta name="theme-color" content="#0d0f14" />
 
     <slot name="head" />
 
@@ -108,21 +106,15 @@ const rssHref = getRelativeLocaleUrl(
       )
     }
 
-    <!--
-      Inline FOUC-prevention script: resolves 空 (light) / 銀河 (dark) and FX mode
-      synchronously before first paint.
-    -->
     <script is:inline>
       (function () {
         const root = document.documentElement;
         root.classList.add("js");
         let stored = null;
-        let savedFx = null;
         try {
           stored = localStorage.getItem("theme");
-          savedFx = localStorage.getItem("subahibi-fx");
         } catch {
-          // ignore storage access errors
+          // ignore
         }
         const forced = root.dataset.forcedTheme;
         const theme =
@@ -133,9 +125,6 @@ const rssHref = getRelativeLocaleUrl(
               : "dark";
         root.setAttribute("data-theme", theme);
         root.classList.toggle("dark", theme === "dark");
-        if (savedFx === "calm" || savedFx === "denpa") {
-          root.dataset.fx = savedFx;
-        }
         window.__theme = { value: theme };
       })();
     </script>
@@ -149,13 +138,6 @@ const rssHref = getRelativeLocaleUrl(
     <div class="page-shell">
       <slot />
     </div>
-
-    <div class="whispers" aria-hidden="true" transition:persist="whispers">
-    </div>
-    <div class="scanbar" aria-hidden="true" transition:persist="scanbar"></div>
-    <div class="vignette" aria-hidden="true" transition:persist="vignette">
-    </div>
-    <div class="crt" aria-hidden="true" transition:persist="crt"></div>
 
     {!hideAudioDock && <AudioDock />}
 
@@ -183,10 +165,10 @@ const rssHref = getRelativeLocaleUrl(
           toast = document.createElement("div");
           toast.id = "global-toast";
           toast.className =
-            "fixed bottom-8 left-1/2 -translate-x-1/2 z-[125] pointer-events-none flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium shadow-2xl border backdrop-blur-md transition-all duration-300 transform opacity-0 translate-y-3 scale-95 bg-paper-solid text-foreground border-accent/60";
-          toast.style.background = "rgba(6, 7, 26, 0.9)";
-          toast.style.color = "#fff";
-          toast.style.borderColor = "var(--accent)";
+            "fixed bottom-8 left-1/2 -translate-x-1/2 z-[125] pointer-events-none flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-medium shadow-2xl border backdrop-blur-md transition-all duration-300 transform opacity-0 translate-y-3 scale-95";
+          toast.style.background = "var(--paper-solid)";
+          toast.style.color = "var(--ink)";
+          toast.style.borderColor = "var(--line)";
           document.body.appendChild(toast);
         }
 
