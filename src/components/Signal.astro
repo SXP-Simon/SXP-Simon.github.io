@@ -1,0 +1,28 @@
+---
+interface Props {
+  level?: number;
+  label?: boolean;
+}
+const { level = 4, label = true } = Astro.props;
+---
+
+<span
+  class="sig-wrap dot"
+  aria-label={`电波强度 ${level} / 5`}
+  title={`电波强度 ${level} / 5`}
+>
+  {label && <span class="sig-lbl">SIG</span>}
+  <span class="signal" aria-hidden="true">
+    {Array.from({ length: 5 }, (_, i) => <i class:list={{ on: i < level }} />)}
+  </span>
+</span>
+
+<style>
+  .sig-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+  }
+</style>

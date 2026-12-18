@@ -1,234 +1,758 @@
 ---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { Icon } from "astro-icon/components";
 import Layout from "@/layouts/Layout.astro";
-import AuthorBrand from "@/components/AuthorBrand.astro";
-import DreamLandscape from "@/components/DreamLandscape.astro";
-import { scenes } from "@/data/broadcast";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Countdown from "@/components/Countdown.astro";
+import Marquee from "@/components/Marquee.astro";
+import PostCard from "@/components/PostCard.astro";
+import SceneImage from "@/components/SceneImage.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getPostUrl } from "@/utils/getPostPaths";
-import { getAssetPath } from "@/utils/withBase";
+import { CHAPTERS, FRAGMENTS, STATION_META, WHISPERS } from "@/data/subahibi";
 import config from "@/config";
-import "@/styles/broadcast.css";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const url = (path: string) => getRelativeLocaleUrl(locale, path);
-const posts = getSortedPosts(await getCollection("posts")).slice(
-  0,
-  config.posts.perIndex
-);
-const first = scenes[0];
-const musicPath = "audio/yoru-no-himawari.mp3";
-const cdnBase = import.meta.env.PUBLIC_SCENE_CDN_BASE;
-const music = [
-  ...(cdnBase ? [new URL(musicPath, cdnBase).href] : []),
-  getAssetPath(musicPath),
-];
-const noteDate = (date: Date) =>
-  new Intl.DateTimeFormat("sv-SE", {
-    timeZone: config.site.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
-    .format(date)
-    .replaceAll("-", ".");
+
+const posts = getSortedPosts(await getCollection("posts"));
+const [featured, ...rest] = posts;
+const total = posts.length;
+
+const rowA = FRAGMENTS.slice(0, 11);
+const rowB = FRAGMENTS.slice(11);
 ---
 
 <Layout
-  description="Helian 的夜間放送。由《素晴日》相关的图像与文字编排而成的五幕视觉叙事。"
+  title={`${STATION_META.brand} ～${STATION_META.subtitle}～`}
+  description="Helian 的个人博客与夜間観測所。记录全栈工程、智能体架构、天空、向日葵与银河铁道之夜。"
 >
-  <night-broadcast class="broadcast">
-    <a class="skip-broadcast" href="#main-content">跳到正文</a>
-    <header class="station-header">
-      <div class="station-shell masthead">
-        <AuthorBrand />
-        <nav class="station-nav" aria-label="主导航">
-          <a href={url("posts")}>文章</a>
-          {config.features.showArchives && <a href={url("archives")}>归档</a>}
-          <a href={url("about")}>关于</a>
-        </nav>
-        <div class="station-tools">
+  <Header transparent />
+
+  <main id="main-content" tabindex="-1">
+    <!-- ===== HERO ===== -->
+    <section class="hero" aria-label="开场视觉">
+      <div class="hero-bg" aria-hidden="true">
+        <SceneImage
+          frame="at-sunset"
+          responsive
+          decorative
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+
+      <div class="hud hud-tl dot" aria-hidden="true">
+        <span><i class="rec">●</i> REC</span>
+        <span>{STATION_META.channel}</span>
+      </div>
+      <div class="hud hud-tr dot" aria-hidden="true">
+        <span>SIGNAL <b>▂▃▅▆█</b></span>
+        <span>{STATION_META.coordinates}</span>
+      </div>
+
+      <div class="hero-inner container-wide">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow">Down the Rabbit-Hole</p>
+          <h1 class="hero-title">
+            <span class="glitch" data-text={STATION_META.title}
+              >{STATION_META.title}</span
+            >
+            <span class="sub mincho"
+              >～{STATION_META.brand} · {STATION_META.subtitle}～</span
+            >
+          </h1>
+          <p class="lead">
+            代码、架构、天空、向日葵与银河铁道，<br />
+            以及那些只有在电波很好的夜里才能听见的声音。
+          </p>
+          <div class="actions">
+            <a class="denpa-btn" href={url("posts")}
+              >读手记 <span class="arrow">→</span></a
+            >
+            <a class="denpa-btn ghost" href={url("broadcast")}
+              >夜間放送 · 五幕叙事 <span class="arrow">→</span></a
+            >
+            <a class="denpa-btn ghost" href={url("gallery")}
+              >看欠片 <span class="arrow">→</span></a
+            >
+          </div>
+          <Countdown />
+        </div>
+
+        <p class="hero-vertical vertical mincho" aria-hidden="true">
+          空に向かって、<br />落ちていく。
+        </p>
+      </div>
+
+      <a href="#latest" class="scroll-hint dot">
+        <span>SCROLL</span>
+        <i></i>
+        <span>うさぎの穴へ</span>
+      </a>
+    </section>
+
+    <Marquee items={WHISPERS.slice(0, 10)} duration={56} />
+
+    <!-- ===== LATEST POSTS ===== -->
+    <section class="section-block" id="latest">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Latest Transmission</p>
+            <h2 class="section-title">
+              最新的手记<small>Transmissions — {total} records</small>
+            </h2>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="denpa-btn subtle-btn" data-open-cmd>
+              ⌘K 检索
+            </button>
+            <a class="denpa-btn" href={url("posts")}>
+              全部记录 <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        {featured && <PostCard post={featured} index={total} variant="row" />}
+
+        <div class="post-grid">
           {
-            config.features.search && (
-              <a
-                class="station-search"
-                href={url("search")}
-                aria-label="搜索文章"
-                title="搜索文章"
-              >
-                <Icon name="lucide:search" size={17} />
-              </a>
-            )
+            rest
+              .slice(0, 3)
+              .map((post, i) => <PostCard post={post} index={total - 1 - i} />)
           }
-          <button
-            class="audio-toggle"
-            data-audio
-            type="button"
-            aria-pressed="false"
-            aria-label="播放背景音乐"
-            title="播放背景音乐 · 松本文紀《夜の向日葵》"
-          >
-            <Icon name="lucide:volume-x" size={18} class="audio-off" />
-            <Icon name="lucide:volume-2" size={18} class="audio-on" />
-          </button>
-          <audio data-music preload="none" loop hidden>
-            {music.map(src => <source src={src} type="audio/mpeg" />)}
-          </audio>
         </div>
       </div>
-    </header>
-    <main id="main-content" tabindex="-1">
-      <section class="airscape" aria-label="互动叙事放送" data-stage>
-        <DreamLandscape frame={first.cover} />
-        <div class="airshade" aria-hidden="true"></div>
-        <div class="station-shell airframe">
-          <div class="aircopy" data-copy>
-            <h1 class="airtitle" tabindex="-1" data-heading>
-              <span data-title-top>{first.title[0]}</span><em data-title-bottom
-                >{first.title[1]}</em
-              >
-            </h1>
-            <div class="air-actions">
-              <button type="button" class="listen-button" data-read
-                ><Icon name="lucide:play" size={14} />进入叙事</button
-              >
-            </div>
+    </section>
+
+    <!-- ===== FIVE CHAPTERS ACCORDION ===== -->
+    <section class="section-block chapters-sec">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Chapters</p>
+            <h2 class="section-title">
+              五个章节<small>Five discontinuous existences</small>
+            </h2>
           </div>
-          <section class="voice-panel" data-story hidden aria-label="场景独白">
-            <span class="voice-speaker" data-speaker></span>
-            <p class="voice-line" data-line aria-live="polite"></p>
-          </section>
-          <div class="signal-footer">
-            <div class="voice-controls" data-reading-controls hidden>
-              <button
-                type="button"
-                class="close-reading"
-                data-close
-                aria-label="退出叙事"
-              >
-                <Icon name="lucide:corner-up-left" size={15} /><span>退出</span>
-              </button>
-              <button
-                type="button"
-                data-back
-                aria-label="上一句"
-                title="上一句"
-              >
-                <Icon name="lucide:arrow-left" size={17} />
-              </button>
-              <button type="button" class="voice-advance" data-next-line>
-                <span>下一句</span><Icon name="lucide:arrow-right" size={19} />
-              </button>
-            </div>
-            <nav class="scene-register" aria-label="切换场景">
-              {
-                scenes.map((scene, i) => (
-                  <button
-                    type="button"
-                    data-chapter={i}
-                    aria-pressed={i === 0}
-                    aria-label={`第${i + 1}幕，${scene.label}`}
-                    title={scene.label}
-                  >
-                    {["一", "二", "三", "四", "五"][i]}
-                  </button>
-                ))
-              }
-            </nav>
+          <div class="head-actions">
+            <a class="denpa-btn subtle-btn" href={url("broadcast")}>
+              进入五幕剧场 <span class="arrow">→</span>
+            </a>
+            <a class="denpa-btn" href={url("chapters")}>
+              全部章节 <span class="arrow">→</span>
+            </a>
           </div>
         </div>
-      </section>
-      <section
-        class="station-shell scene-shelf"
-        id="scene-index"
-        aria-labelledby="scene-index-title"
-      >
-        <div class="shelf-heading">
-          <div class="shelf-title">
-            <p class="shelf-kicker" aria-hidden="true">
-              Scene Index · {String(scenes.length).padStart(2, "0")} Acts
-            </p>
-            <h2 id="scene-index-title">场景索引</h2>
-          </div>
-        </div>
-        <div class="scene-cards">
+
+        <ul class="accordion reveal">
           {
-            scenes.map((scene, i) => (
-              <button
-                type="button"
-                class="scene-card"
-                data-tune={i}
-                aria-pressed={i === 0}
-                aria-label={`切换至第 ${i + 1} 幕，${scene.label}`}
-              >
-                <span class="card-art">
-                  <DreamLandscape frame={scene.cover} small />
-                  <span class="card-no" aria-hidden="true">
-                    第{["一", "二", "三", "四", "五"][i]}幕
-                    <b>{String(i + 1).padStart(2, "0")}</b>
+            CHAPTERS.map(c => (
+              <li style={`--c:${c.accent};--t:${c.tint}`}>
+                <a href={url(`chapters/${c.slug}`)}>
+                  <SceneImage frame={c.cover} variant="mobile" decorative />
+                  <span class="acc-shade" aria-hidden="true" />
+                  <span class="acc-no en">{c.no}</span>
+                  <span class="acc-title vertical mincho">{c.title}</span>
+                  <span class="acc-info">
+                    <span class="en">{c.en}</span>
+                    <span class="mincho">{c.lead}</span>
                   </span>
-                </span>
-                <span class="card-legend">
-                  <>
-                    <strong>{scene.label}</strong>
-                    <i aria-hidden="true">
-                      <Icon name="lucide:arrow-up-right" size={17} />
-                    </i>
-                  </>
-                </span>
-              </button>
-            ))
-          }
-        </div>
-      </section>
-      <section class="station-shell journal" aria-labelledby="journal-title">
-        <div class="shelf-heading">
-          <div class="shelf-title">
-            <p class="shelf-kicker" aria-hidden="true">Recent Notes</p>
-            <h2 id="journal-title">最近手记</h2>
-          </div><a
-            class="journal-index"
-            href={url("posts")}
-            >全部文章 <Icon name="lucide:arrow-up-right" size={14} /></a
-          >
-        </div>
-        <ul class="notes">
-          {
-            posts.map(({ id, filePath, data }, i) => (
-              <li>
-                <a href={getPostUrl(id, filePath, locale)}>
-                  <>
-                    <em class="note-no" aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </em>
-                    <span>{data.title}</span>
-                    <time datetime={data.pubDatetime.toISOString()}>
-                      {noteDate(data.pubDatetime)}
-                    </time>
-                    <Icon name="lucide:arrow-up-right" size={17} />
-                  </>
                 </a>
               </li>
             ))
           }
         </ul>
-      </section>
-    </main>
-    <footer class="station-shell signoff">
-      <span>© {new Date().getFullYear()} Helian</span>
-      <p class="signoff-motto">
-        那就是美妙的旋律和美妙的话语。<small>── 夜間放送 · 不連続存在の記録</small>
-      </p>
-      <a href={url("rss.xml")}
-        >RSS <Icon name="lucide:rss" size={13} /></a
-      >
-    </footer>
-    <div class="sr-only" role="status" data-status></div>
-  </night-broadcast>
+      </div>
+    </section>
+
+    <!-- ===== LITERARY MANIFESTO BAND ===== -->
+    <section class="band">
+      <div class="band-bg" aria-hidden="true">
+        <SceneImage frame="flower-bed" responsive decorative />
+      </div>
+      <div class="container-wide band-inner">
+        <p class="band-big mincho reveal glitch" data-text="幸福に生きよ！">
+          幸福に生きよ！
+        </p>
+        <div class="band-text reveal" style="--d:.15s">
+          <p class="mincho">
+            世界并没有“另一边”。<br />坡道的尽头，是另一段日常。
+          </p>
+          <p class="en">
+            There is no other side. Only these wonderful, ordinary days.
+          </p>
+          <div class="band-actions">
+            <a class="denpa-btn" href={url("broadcast")}>
+              打开夜間放送 <span class="arrow">→</span>
+            </a>
+            <a class="denpa-btn ghost" href={url("about")}>
+              关于观测者 <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FRAGMENTS FILMSTRIP ===== -->
+    <section class="section-block fragments">
+      <div class="container-wide">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Fragments</p>
+            <h2 class="section-title">
+              欠片<small
+                >{FRAGMENTS.length} pieces of a summer that never ends</small
+              >
+            </h2>
+          </div>
+          <a class="denpa-btn" href={url("gallery")}>
+            进入画廊 <span class="arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="film" aria-hidden="true">
+        {
+          [rowA, rowB].map((row, r) => (
+            <div class:list={["film-row", { rev: r === 1 }]}>
+              <div class="film-track">
+                {[...row, ...row].map(f => (
+                  <a
+                    href={url("gallery")}
+                    tabindex="-1"
+                    class="film-frame rgb-split"
+                  >
+                    <SceneImage frame={f.frame} variant="thumb" decorative />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <Footer noMarginTop />
 </Layout>
 
-<script>
-  import "@/scripts/broadcast";
-</script>
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    color: #fff;
+    isolation: isolate;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    animation: kenburns 30s ease-in-out infinite alternate;
+  }
+  .hero-bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 34%;
+  }
+  @keyframes kenburns {
+    from {
+      transform: scale(1.04);
+    }
+    to {
+      transform: scale(1.15) translate(-1.4%, 0.8%);
+    }
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(6, 7, 26, 0.88) 0%,
+        rgba(6, 7, 26, 0.56) 46%,
+        rgba(6, 7, 26, 0.14) 76%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(6, 7, 26, 0.42) 0%,
+        transparent 30%,
+        transparent 70%,
+        var(--bg) 100%
+      );
+  }
+  :global(:root[data-theme="light"]) .hero-shade {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(15, 30, 70, 0.72) 0%,
+        rgba(15, 30, 70, 0.36) 46%,
+        transparent 76%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(15, 30, 70, 0.32) 0%,
+        transparent 30%,
+        transparent 74%,
+        var(--bg) 100%
+      );
+  }
+
+  .hero-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 7.8rem 5.8rem;
+  }
+  .hero-copy {
+    max-width: 42rem;
+    display: grid;
+    gap: 1.35rem;
+    justify-items: start;
+  }
+  .hero-eyebrow {
+    color: rgba(255, 255, 255, 0.78);
+    animation: fade-up 0.95s 0.15s var(--ease) both;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-mincho);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 7.6vw, 6.2rem);
+    line-height: 1.06;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 40px rgba(120, 150, 255, 0.45);
+    animation: title-in 1.45s 0.25s steps(12) both;
+  }
+  .hero-title .sub {
+    display: block;
+    font-size: 0.28em;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    margin-top: 0.95rem;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  @keyframes title-in {
+    0% {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    30% {
+      opacity: 1;
+      clip-path: inset(0 60% 0 0);
+      transform: translateX(-6px);
+    }
+    50% {
+      clip-path: inset(40% 20% 30% 0);
+      transform: translateX(4px);
+    }
+    70% {
+      clip-path: inset(0 10% 0 0);
+    }
+    100% {
+      clip-path: inset(0);
+      transform: none;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .lead {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 1.04rem;
+    line-height: 1.9;
+    animation: fade-up 0.95s 0.8s var(--ease) both;
+  }
+  .actions {
+    display: flex;
+    gap: 0.78rem;
+    flex-wrap: wrap;
+    animation: fade-up 0.95s 1s var(--ease) both;
+  }
+  .actions .denpa-btn {
+    color: #fff;
+    --c: var(--sunflower);
+  }
+  .actions .denpa-btn:hover {
+    color: #0b0b1e;
+  }
+  .actions .ghost {
+    --c: rgba(255, 255, 255, 0.75);
+  }
+  .hero-copy :global(.countdown) {
+    margin-top: 0.55rem;
+    animation: fade-up 0.95s 1.2s var(--ease) both;
+  }
+  .hero-vertical {
+    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    letter-spacing: 0.5em;
+    line-height: 2.2;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 0 22px rgba(0, 0, 0, 0.65);
+    margin: 0;
+    align-self: start;
+    animation: fade-up 1.8s 1.4s var(--ease) both;
+  }
+
+  .hud {
+    position: absolute;
+    top: 5.2rem;
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.64rem;
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: 0.2em;
+  }
+  .hud-tl {
+    left: clamp(1rem, 3vw, 2.4rem);
+  }
+  .hud-tr {
+    right: clamp(1rem, 3vw, 2.4rem);
+    text-align: right;
+  }
+  .hud b {
+    color: var(--sunflower);
+    font-weight: 400;
+  }
+  .rec {
+    color: var(--red);
+    font-style: normal;
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.4rem;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .scroll-hint i {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(transparent, #fff);
+    animation: drop 2s var(--ease) infinite;
+    transform-origin: top;
+  }
+  @keyframes drop {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+
+  /* ---------- Latest Posts ---------- */
+  .head-actions {
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .subtle-btn {
+    --c: var(--line);
+    color: var(--ink-dim);
+  }
+  .subtle-btn:hover {
+    --c: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.4rem;
+    margin-top: 1.4rem;
+  }
+
+  /* ---------- Chapters Accordion ---------- */
+  .accordion {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.6rem;
+    height: min(68vh, 540px);
+  }
+  .accordion li {
+    flex: 1;
+    transition: flex 0.8s var(--ease);
+    min-width: 0;
+  }
+  .accordion li:hover,
+  .accordion li:focus-within {
+    flex: 4;
+  }
+  .accordion a {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    color: #fff;
+  }
+  .accordion :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.68) brightness(0.66);
+    transition:
+      filter 0.8s,
+      transform 1.15s var(--ease);
+  }
+  .accordion li:hover :global(img),
+  .accordion li:focus-within :global(img) {
+    filter: none;
+    transform: scale(1.04);
+  }
+  .acc-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--t) 30%, transparent),
+      color-mix(in srgb, var(--t) 92%, transparent)
+    );
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .acc-no {
+    position: absolute;
+    top: 0.85rem;
+    left: 1rem;
+    font-size: 2rem;
+    color: var(--c);
+    text-shadow: 0 0 14px var(--c);
+  }
+  .acc-title {
+    position: absolute;
+    top: 4.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: 0.34em;
+    white-space: nowrap;
+    transition:
+      left 0.45s var(--ease),
+      transform 0.45s var(--ease);
+  }
+  .accordion li:hover .acc-title,
+  .accordion li:focus-within .acc-title {
+    left: 1.35rem;
+    transform: none;
+  }
+  .acc-info {
+    position: absolute;
+    left: 1.4rem;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    display: grid;
+    gap: 0.32rem;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s 0.14s,
+      transform 0.6s 0.14s var(--ease);
+  }
+  .accordion li:hover .acc-info,
+  .accordion li:focus-within .acc-info {
+    opacity: 1;
+    transform: none;
+  }
+  .acc-info .en {
+    color: var(--c);
+    font-size: 1.18rem;
+  }
+  .acc-info .mincho {
+    font-size: 0.94rem;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  /* ---------- Band ---------- */
+  .band {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-block: clamp(5.5rem, 13vw, 10.5rem);
+    color: #fff;
+  }
+  .band-bg {
+    position: absolute;
+    inset: -8% 0;
+    z-index: -1;
+  }
+  .band-bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.08) brightness(0.56);
+  }
+  .band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      var(--bg),
+      transparent 24%,
+      transparent 76%,
+      var(--bg)
+    );
+  }
+  .band-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .band-big {
+    margin: 0;
+    font-size: clamp(2.5rem, 7.6vw, 6rem);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    writing-mode: vertical-rl;
+    text-shadow: 0 0 40px rgba(244, 195, 77, 0.6);
+    line-height: 1.1;
+  }
+  .band-text {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 34rem;
+  }
+  .band-text .mincho {
+    font-size: clamp(1.28rem, 2.6vw, 1.95rem);
+    line-height: 1.82;
+    margin: 0;
+  }
+  .band-text .en {
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .band-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 0.4rem;
+  }
+  .band-actions .denpa-btn {
+    color: #fff;
+    --c: var(--sunflower);
+  }
+  .band-actions .denpa-btn:hover {
+    color: #0b0b1e;
+  }
+  .band-actions .ghost {
+    --c: rgba(255, 255, 255, 0.72);
+  }
+
+  /* ---------- Film Strip ---------- */
+  .fragments {
+    overflow: hidden;
+  }
+  .film {
+    display: grid;
+    gap: 1rem;
+    transform: rotate(-2.8deg) scale(1.07);
+    margin-block: 1.6rem 2.4rem;
+  }
+  .film-row {
+    overflow: hidden;
+  }
+  .film-track {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    animation: marquee 84s linear infinite;
+  }
+  .film-row.rev .film-track {
+    animation-direction: reverse;
+    animation-duration: 72s;
+  }
+  .film:hover .film-track {
+    animation-play-state: paused;
+  }
+  .film-frame {
+    height: clamp(145px, 19vw, 232px);
+    flex: none;
+    border: 1px solid var(--line);
+    padding: 6px;
+    background: var(--paper);
+    display: block;
+  }
+  .film-frame :global(img) {
+    height: 100%;
+    width: auto;
+    display: block;
+  }
+
+  @media (max-width: 760px) {
+    .hero-vertical,
+    .hud-tr {
+      display: none;
+    }
+    .accordion {
+      flex-direction: column;
+      height: auto;
+    }
+    .accordion li {
+      height: 138px;
+      flex: none;
+    }
+    .accordion li:hover,
+    .accordion li:focus-within {
+      flex: none;
+    }
+    .acc-title {
+      writing-mode: horizontal-tb;
+      top: auto;
+      bottom: 1rem;
+      left: 1.2rem;
+      transform: none;
+    }
+    .acc-info {
+      display: none;
+    }
+    .band-inner {
+      grid-template-columns: 1fr;
+    }
+    .band-big {
+      writing-mode: horizontal-tb;
+    }
+  }
+</style>

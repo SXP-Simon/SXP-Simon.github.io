@@ -77,6 +77,19 @@ class NightBroadcast extends HTMLElement {
       { signal }
     );
     if (!this.reduced) this.revealTitle();
+
+    const sceneParam = new URLSearchParams(window.location.search).get("scene");
+    if (sceneParam !== null) {
+      const parsed = Number.parseInt(sceneParam, 10);
+      if (
+        !Number.isNaN(parsed) &&
+        parsed >= 0 &&
+        parsed < scenes.length &&
+        parsed !== 0
+      ) {
+        this.tune(parsed);
+      }
+    }
   }
 
   disconnectedCallback() {
