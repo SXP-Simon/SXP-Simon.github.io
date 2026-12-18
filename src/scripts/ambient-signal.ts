@@ -86,6 +86,10 @@ const patches: Record<
     [0.28, 0.14, 0.28, 0.14],
     [0.48, 0.79, 0.12, 0.055],
   ],
+  "train-sleep": [
+    [0.2, 0.16, 0.18, 0.14],
+    [0.82, 0.84, 0.16, 0.12],
+  ],
 };
 
 let texture: HTMLCanvasElement | undefined;

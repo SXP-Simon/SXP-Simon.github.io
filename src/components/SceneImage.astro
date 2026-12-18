@@ -1,0 +1,111 @@
+---
+import { frames, type FrameKey } from "@/data/frames";
+
+interface Props {
+  frame: FrameKey;
+  variant?: "full" | "mobile" | "thumb";
+  alt?: string;
+  class?: string;
+  loading?: "eager" | "lazy";
+  fetchpriority?: "high" | "low" | "auto";
+  responsive?: boolean;
+  decorative?: boolean;
+}
+
+const {
+  frame,
+  variant = "mobile",
+  alt,
+  class: className,
+  loading = "lazy",
+  fetchpriority = "auto",
+  responsive = false,
+  decorative = false,
+} = Astro.props;
+
+const art = frames[frame];
+const primarySrc = art[variant];
+const fallbackSrc = art.local[variant];
+const resolvedAlt = decorative ? "" : (alt ?? art.alt);
+const objectPosition = `${art.x}% ${art.y}%`;
+---
+
+{
+  responsive ? (
+    <picture class:list={["scene-picture", className]}>
+      <source
+        media="(max-width: 720px)"
+        srcset={art.mobile}
+        data-local-srcset={art.local.mobile}
+      />
+      <img
+        src={art.full}
+        data-local-src={art.local.full}
+        alt={resolvedAlt}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
+        style={`object-position:${objectPosition}`}
+      />
+    </picture>
+  ) : (
+    <img
+      src={primarySrc}
+      data-local-src={fallbackSrc}
+      alt={resolvedAlt}
+      class={className}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      decoding="async"
+      style={`object-position:${objectPosition}`}
+    />
+  )
+}
+
+<script>
+  const win = window as Window & { __sceneImgFallbackBound?: boolean };
+  function applyLocalFallback(img: HTMLImageElement) {
+    if (img.dataset.fallbackDone) return;
+    const localSrc = img.dataset.localSrc;
+    if (!localSrc || img.getAttribute("src") === localSrc) return;
+    img.dataset.fallbackDone = "1";
+    const source = img.parentElement?.querySelector<HTMLSourceElement>(
+      "source[data-local-srcset]"
+    );
+    if (source?.dataset.localSrcset) {
+      source.srcset = source.dataset.localSrcset;
+    }
+    img.src = localSrc;
+  }
+
+  function sweepBrokenImages() {
+    document
+      .querySelectorAll<HTMLImageElement>("img[data-local-src]")
+      .forEach(img => {
+        if (img.complete && img.naturalWidth === 0) {
+          applyLocalFallback(img);
+        }
+      });
+  }
+
+  if (!win.__sceneImgFallbackBound) {
+    win.__sceneImgFallbackBound = true;
+    document.addEventListener(
+      "error",
+      event => {
+        if (event.target instanceof HTMLImageElement) {
+          applyLocalFallback(event.target);
+        }
+      },
+      true
+    );
+    document.addEventListener("astro:page-load", sweepBrokenImages);
+  }
+  sweepBrokenImages();
+</script>
+
+<style>
+  .scene-picture {
+    display: contents;
+  }
+</style>

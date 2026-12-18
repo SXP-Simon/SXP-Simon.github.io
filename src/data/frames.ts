@@ -222,6 +222,17 @@ export const albums = {
       "星空中，两个人隔着弯曲的五线谱相望。"
     ),
   },
+  欠片: {
+    "train-sleep": frame(
+      "D031CC53B4FD775AC4EF6DE519B6271A",
+      850 / 1019,
+      50,
+      42,
+      "#362a3d",
+      true,
+      "在摇晃的车厢里，靠着彼此睡着了。"
+    ),
+  },
 } as const;
 
 export type AlbumName = keyof typeof albums;
@@ -239,8 +250,24 @@ function imagePaths(path: string) {
   };
 }
 type ImagePaths = ReturnType<typeof imagePaths>;
-type Artwork = ReturnType<typeof frame> & ImagePaths & { local: ImagePaths };
-const cdnBase = import.meta.env.PUBLIC_SCENE_CDN_BASE;
+export type Artwork = ReturnType<typeof frame> &
+  ImagePaths & { local: ImagePaths; folder: AlbumName; key: FrameKey };
+
+export const DEFAULT_CDN_BASE =
+  "https://cdn.jsdelivr.net/gh/SXP-Simon/SXP-Simon.github.io@main/public/";
+export const cdnBase =
+  import.meta.env.PUBLIC_SCENE_CDN_BASE || DEFAULT_CDN_BASE;
+
+export function getMediaSources(relativePath: string): {
+  cdn: string;
+  local: string;
+} {
+  return {
+    cdn: new URL(relativePath, cdnBase).href,
+    local: getAssetPath(relativePath),
+  };
+}
+
 export const frames = Object.fromEntries(
   Object.entries(albums).flatMap(([folder, images]) =>
     Object.entries(images).map(([key, image]) => {
@@ -250,6 +277,8 @@ export const frames = Object.fromEntries(
         key,
         {
           ...image,
+          folder: folder as AlbumName,
+          key: key as FrameKey,
           ...(cdnBase ? imagePaths(new URL(path, cdnBase).href) : local),
           local,
         },
