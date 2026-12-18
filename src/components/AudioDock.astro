@@ -108,18 +108,20 @@ const audioSrc = getMediaSources(STATION_META.bgmPath);
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.48rem 0.9rem;
+    padding: 0.46rem 0.9rem;
     border: 1px solid var(--line);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--paper-solid) 88%, transparent);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     color: var(--ink-dim);
     box-shadow: var(--shadow);
-    font-size: 0.8rem;
+    font-family: var(--font-dot);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
     transition:
       border-color 0.22s ease,
-      color 0.22s ease;
+      color 0.22s ease,
+      box-shadow 0.22s ease;
   }
 
   .audio-pill:hover,

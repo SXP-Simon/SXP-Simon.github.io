@@ -69,16 +69,26 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
     gap: 1.5rem;
   }
   .chapter-card {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-    overflow: hidden;
-    transition: border-color 0.25s;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 46%, transparent);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .chapter-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px auto -1px 0;
+    width: 2px;
+    background: var(--c);
+    box-shadow: 0 0 12px var(--c);
   }
   .chapter-card:hover {
-    border-color: color-mix(in srgb, var(--c) 55%, transparent);
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
   }
   .chapter-cover {
     position: relative;

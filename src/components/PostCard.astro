@@ -31,11 +31,11 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
 ---
 
 <article
-  class:list={["post-card", variant, "reveal"]}
+  class:list={["post-entry", variant, "reveal"]}
   style={`--c:${chapter.accent}`}
   data-tags={post.data.tags.join(",")}
 >
-  <a href={href} class="card-link">
+  <a href={href} class="entry-link">
     <div class="cover rgb-split">
       <SceneImage
         frame={frame}
@@ -44,36 +44,52 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
       />
     </div>
 
-    <div class="card-body">
-      <time class="meta mono" datetime={date.toISOString()}>
+    <div class="entry-body">
+      <time class="meta dot" datetime={date.toISOString()}>
         {formattedDate}
       </time>
-      <h3 class="title mincho">{post.data.title}</h3>
+      <h3 class="title mincho">
+        <span class="glitch glitch-hover" data-text={post.data.title}
+          >{post.data.title}</span
+        >
+      </h3>
       <p class="desc">{post.data.description}</p>
     </div>
   </a>
 </article>
 
 <style>
-  .post-card {
+  .post-entry {
     --c: var(--accent);
   }
-  .card-link {
+  .entry-link {
+    position: relative;
     display: grid;
     height: 100%;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 46%, transparent);
     transition:
-      border-color 0.25s,
-      transform 0.35s var(--ease),
-      box-shadow 0.35s;
+      border-color 0.35s,
+      background-color 0.35s;
   }
-  .card-link:hover {
-    border-color: color-mix(in srgb, var(--c) 55%, transparent);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
+  .entry-link::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--c);
+    box-shadow: 0 0 12px var(--c);
+    transition: width 0.55s var(--ease);
+    z-index: 2;
+  }
+  .entry-link:hover {
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+  }
+  .entry-link:hover::before {
+    width: 100%;
   }
 
   .cover {
@@ -87,67 +103,63 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
     object-fit: cover;
   }
 
-  .card-body {
-    padding: 1.2rem 1.35rem 1.35rem;
+  .entry-body {
+    padding: 1.15rem 0.4rem 1.35rem;
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
   }
   .meta {
-    font-size: 0.76rem;
-    color: var(--ink-faint);
-    letter-spacing: 0.04em;
+    font-size: 0.7rem;
+    color: var(--c);
+    letter-spacing: 0.14em;
   }
   .title {
     margin: 0;
-    font-size: 1.14rem;
-    font-weight: 700;
-    line-height: 1.48;
+    font-size: 1.16rem;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
     color: var(--ink);
-    transition: color 0.2s;
-  }
-  .card-link:hover .title {
-    color: var(--accent);
   }
   .desc {
     margin: 0.15rem 0 0;
     color: var(--ink-dim);
     font-size: 0.88rem;
-    line-height: 1.75;
+    line-height: 1.8;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
-  .row .card-link {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  .row .entry-link {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 2.6fr);
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+    align-items: center;
+    padding-block: 1.1rem;
   }
   .row .cover {
-    aspect-ratio: auto;
-    min-height: 240px;
+    aspect-ratio: 16 / 10;
   }
-  .row .card-body {
-    padding: 1.6rem 2rem;
-    justify-content: center;
+  .row .entry-body {
+    padding: 0.4rem 0.6rem 0.4rem 0;
   }
   .row .title {
-    font-size: clamp(1.25rem, 2.1vw, 1.52rem);
+    font-size: clamp(1.32rem, 2.3vw, 1.7rem);
   }
   .row .desc {
     -webkit-line-clamp: 3;
   }
 
   @media (max-width: 760px) {
-    .row .card-link {
+    .row .entry-link {
       grid-template-columns: 1fr;
+      gap: 0;
+      padding-block: 0;
     }
-    .row .cover {
-      aspect-ratio: 16 / 10;
-      min-height: 0;
-    }
-    .row .card-body {
-      padding: 1.2rem 1.35rem 1.35rem;
+    .row .entry-body {
+      padding: 1.15rem 0.2rem 1.35rem;
     }
   }
 </style>

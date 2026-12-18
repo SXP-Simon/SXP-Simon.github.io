@@ -200,8 +200,8 @@ const ogImage = ogImageUrl
       </div>
     </header>
 
-    <div class="relative w-full min-w-0 xl:flex xl:items-start xl:gap-10">
-      <div class="article-surface w-full max-w-full min-w-0 flex-1">
+    <div class="relative w-full min-w-0 xl:flex xl:items-start xl:gap-12">
+      <div class="w-full max-w-full min-w-0 flex-1">
         {/* Mobile / Tablet Collapsible TOC */}
         <TableOfContents {headings} variant="inline" />
 
@@ -246,15 +246,36 @@ const ogImage = ogImageUrl
 
 <style>
   .article-heading {
-    margin: 1.6rem 0 2rem;
-    padding: 0 0 1.4rem;
+    position: relative;
+    margin: 1.6rem 0 2.2rem;
+    padding: 0 0 1.6rem;
     border-bottom: 1px solid var(--line);
+  }
+  .article-heading::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: min(14rem, 45%);
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .article-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   .article-title {
     max-width: 56rem;
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+    font-weight: 800;
+    font-size: clamp(1.95rem, 3.8vw, 2.9rem);
     line-height: 1.35;
     color: var(--ink);
     overflow-wrap: anywhere;
@@ -263,19 +284,13 @@ const ogImage = ogImageUrl
     font-size: 0.84rem;
   }
   .article-meta :global(time) {
-    font: 0.82rem/1.5 var(--font-mono);
+    font: 0.8rem/1.5 var(--font-dot);
   }
   #article {
     font-size: clamp(1rem, 1.08vw, 1.06rem);
   }
   #main-content {
-    padding-bottom: 3.5rem;
-  }
-  .article-surface {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: clamp(1.25rem, 3vw, 2.4rem);
+    padding-bottom: 4rem;
   }
 </style>
 

@@ -21,32 +21,50 @@ const backUrl = config.features.showBackButton
   class="container-wide station-main"
 >
   <header class="section-heading">
-    <h1 class="mincho">{pageTitle}</h1>
+    <h1 class="mincho">
+      <span class="glitch glitch-hover" data-text={pageTitle}>{pageTitle}</span>
+    </h1>
   </header>
-  <div class:list={["station-surface", className]}><slot /></div>
+  <div class={className}><slot /></div>
 </main>
 
 <style>
   .station-main {
-    padding-bottom: clamp(3rem, 7vw, 5rem);
+    padding-bottom: clamp(3.5rem, 8vw, 5.5rem);
   }
   .section-heading {
-    padding-block: clamp(2.4rem, 5vh, 3.8rem) 1.4rem;
+    position: relative;
+    padding-block: clamp(2.6rem, 6vh, 4.2rem) 1.5rem;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 1.8rem;
+    margin-bottom: 2.2rem;
+  }
+  .section-heading::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: min(14rem, 45%);
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   h1 {
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(1.85rem, 3.6vw, 2.6rem);
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
     line-height: 1.25;
+    letter-spacing: 0.06em;
     color: var(--ink);
-  }
-  .station-surface {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: clamp(1.25rem, 3vw, 2.2rem);
   }
 </style>
 

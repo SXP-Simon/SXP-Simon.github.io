@@ -33,15 +33,19 @@ const { Content } = await render(about);
 
     <section class="section-block about-wrap">
       <div class="container-wide about-grid">
-        <aside class="profile-card">
+        <aside class="profile-col">
           <img
             src={avatar.src}
-            width="76"
-            height="76"
+            width="84"
+            height="84"
             alt={STATION_META.brand}
             class="profile-avatar"
           />
-          <h2 class="mincho profile-name">{STATION_META.brand}</h2>
+          <h2 class="mincho profile-name">
+            <span class="glitch glitch-hover" data-text={STATION_META.brand}
+              >{STATION_META.brand}</span
+            >
+          </h2>
           <div class="profile-socials">
             <Socials />
           </div>
@@ -59,56 +63,52 @@ const { Content } = await render(about);
 
 <style>
   .about-wrap {
-    padding-top: clamp(2rem, 4.5vw, 3rem);
+    padding-top: clamp(2rem, 4.5vw, 3.2rem);
   }
   .about-grid {
     display: grid;
-    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
-    gap: clamp(1.5rem, 3.5vw, 2.5rem);
+    grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
     align-items: start;
   }
-  .profile-card {
+  .profile-col {
     position: sticky;
     top: 5.5rem;
-    padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--line);
     display: grid;
-    justify-items: center;
-    gap: 0.9rem;
-    text-align: center;
+    justify-items: start;
+    gap: 1rem;
   }
   .profile-avatar {
-    width: 76px;
-    height: 76px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
     object-fit: cover;
     border: 1.5px solid var(--accent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 32%, transparent);
   }
   .profile-name {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     color: var(--ink);
   }
   .profile-socials {
     display: flex;
-    justify-content: center;
-  }
-  .about-body {
-    padding: clamp(1.4rem, 3vw, 2.4rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
   }
 
   @media (max-width: 860px) {
     .about-grid {
       grid-template-columns: 1fr;
     }
-    .profile-card {
+    .profile-col {
       position: static;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding-right: 0;
+      padding-bottom: 1.5rem;
     }
   }
 </style>

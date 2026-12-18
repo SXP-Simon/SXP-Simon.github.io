@@ -16,12 +16,8 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
 
 const posts = getSortedPosts(await getCollection("posts"));
 const [featured, ...rest] = posts;
-const galleryPreview = [
-  FRAGMENTS[2],
-  FRAGMENTS[16],
-  FRAGMENTS[11],
-  FRAGMENTS[18],
-];
+const rowA = FRAGMENTS.slice(0, 11);
+const rowB = FRAGMENTS.slice(11);
 ---
 
 <Layout
@@ -46,7 +42,9 @@ const galleryPreview = [
       <div class="hero-shade" aria-hidden="true"></div>
 
       <div class="hero-inner container-wide">
-        <h1 class="hero-title mincho">素晴らしき日々</h1>
+        <h1 class="hero-title mincho">
+          <span class="glitch" data-text="素晴らしき日々">素晴らしき日々</span>
+        </h1>
         <div class="hero-actions">
           <a class="denpa-btn" href={url("posts")}>
             阅读文章 <span class="arrow">→</span>
@@ -64,7 +62,7 @@ const galleryPreview = [
       <div class="container-wide">
         <div class="section-head reveal">
           <h2 class="section-title">最新文章</h2>
-          <a class="section-more" href={url("posts")}>全部文章 →</a>
+          <a class="section-more dot" href={url("posts")}>全部文章 →</a>
         </div>
 
         {featured && <PostCard post={featured} variant="row" />}
@@ -80,7 +78,7 @@ const galleryPreview = [
       <div class="container-wide">
         <div class="section-head reveal">
           <h2 class="section-title">五个章节</h2>
-          <a class="section-more" href={url("chapters")}>全部章节 →</a>
+          <a class="section-more dot" href={url("chapters")}>全部章节 →</a>
         </div>
 
         <ul class="accordion reveal">
@@ -106,7 +104,9 @@ const galleryPreview = [
         <SceneImage frame="flower-bed" responsive decorative />
       </div>
       <div class="container-wide band-inner">
-        <p class="band-quote mincho reveal">幸福に生きよ！</p>
+        <p class="band-quote mincho reveal glitch" data-text="幸福に生きよ！">
+          幸福に生きよ！
+        </p>
         <div class="band-text reveal" style="--d:.08s">
           <p class="mincho">
             世界并没有“另一边”。<br />坡道的尽头，是另一段日常。
@@ -123,30 +123,35 @@ const galleryPreview = [
       </div>
     </section>
 
-    <!-- ===== 画廊预览 ===== -->
-    <section class="section-block">
+    <!-- ===== 双行胶片带画廊预览 ===== -->
+    <section class="section-block fragments">
       <div class="container-wide">
         <div class="section-head reveal">
           <h2 class="section-title">画廊</h2>
-          <a class="section-more" href={url("gallery")}>
+          <a class="section-more dot" href={url("gallery")}>
             全部 {FRAGMENTS.length} 帧 →
           </a>
         </div>
+      </div>
 
-        <div class="preview-grid reveal">
-          {
-            galleryPreview.map(item => (
-              <a href={url("gallery")} class="preview-card rgb-split">
-                <SceneImage
-                  frame={item.frame}
-                  variant="thumb"
-                  alt={item.caption}
-                />
-                <span class="preview-cap">{item.caption}</span>
-              </a>
-            ))
-          }
-        </div>
+      <div class="film" aria-hidden="true">
+        {
+          [rowA, rowB].map((row, r) => (
+            <div class:list={["film-row", { rev: r === 1 }]}>
+              <div class="film-track">
+                {[...row, ...row].map(f => (
+                  <a
+                    href={url("gallery")}
+                    tabindex="-1"
+                    class="film-frame rgb-split"
+                  >
+                    <SceneImage frame={f.frame} variant="thumb" decorative />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))
+        }
       </div>
     </section>
   </main>
@@ -158,7 +163,7 @@ const galleryPreview = [
   /* ---------- Hero ---------- */
   .hero {
     position: relative;
-    min-height: min(88svh, 800px);
+    min-height: min(92svh, 840px);
     display: grid;
     align-items: center;
     overflow: hidden;
@@ -169,12 +174,21 @@ const galleryPreview = [
     position: absolute;
     inset: 0;
     z-index: -2;
+    animation: kenburns 30s ease-in-out infinite alternate;
   }
   .hero-bg :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 50% 34%;
+  }
+  @keyframes kenburns {
+    from {
+      transform: scale(1.03);
+    }
+    to {
+      transform: scale(1.13) translate(-1.2%, 0.7%);
+    }
   }
   .hero-shade {
     position: absolute;
@@ -183,30 +197,50 @@ const galleryPreview = [
     background:
       linear-gradient(
         180deg,
-        rgba(13, 15, 20, 0.5) 0%,
+        rgba(13, 15, 20, 0.52) 0%,
         rgba(13, 15, 20, 0.2) 45%,
         var(--bg) 100%
       ),
       linear-gradient(
         90deg,
-        rgba(13, 15, 20, 0.78) 0%,
+        rgba(13, 15, 20, 0.8) 0%,
         rgba(13, 15, 20, 0.36) 50%,
         transparent 80%
       );
   }
   .hero-inner {
     display: grid;
-    gap: 1.6rem;
+    gap: 1.65rem;
     justify-items: start;
     padding-block: 7.5rem 4.5rem;
   }
   .hero-title {
     margin: 0;
     font-weight: 800;
-    font-size: clamp(2.7rem, 6.8vw, 5.4rem);
-    line-height: 1.1;
+    font-size: clamp(2.8rem, 7.2vw, 5.8rem);
+    line-height: 1.08;
     letter-spacing: 0.08em;
-    text-shadow: 0 4px 32px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 0 36px rgba(108, 184, 212, 0.3);
+    animation: title-in 1.3s 0.2s steps(10) both;
+  }
+  @keyframes title-in {
+    0% {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    35% {
+      opacity: 1;
+      clip-path: inset(0 55% 0 0);
+      transform: translateX(-5px);
+    }
+    60% {
+      clip-path: inset(30% 15% 25% 0);
+      transform: translateX(3px);
+    }
+    100% {
+      clip-path: inset(0);
+      transform: none;
+    }
   }
   .hero-actions {
     display: flex;
@@ -230,8 +264,8 @@ const galleryPreview = [
   .post-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.25rem;
-    margin-top: 1.25rem;
+    gap: 1.6rem;
+    margin-top: 1.6rem;
   }
 
   /* ---------- Chapters Accordion ---------- */
@@ -241,16 +275,16 @@ const galleryPreview = [
     padding: 0;
     display: flex;
     gap: 0.55rem;
-    height: min(58vh, 460px);
+    height: min(62vh, 500px);
   }
   .accordion li {
     flex: 1;
-    transition: flex 0.7s var(--ease);
+    transition: flex 0.75s var(--ease);
     min-width: 0;
   }
   .accordion li:hover,
   .accordion li:focus-within {
-    flex: 3.6;
+    flex: 3.8;
   }
   .accordion a {
     position: relative;
@@ -258,7 +292,6 @@ const galleryPreview = [
     height: 100%;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
     color: #fff;
   }
   .accordion :global(img) {
@@ -267,34 +300,34 @@ const galleryPreview = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: saturate(0.75) brightness(0.68);
+    filter: grayscale(0.55) brightness(0.66);
     transition:
-      filter 0.65s,
-      transform 0.9s var(--ease);
+      filter 0.7s,
+      transform 1s var(--ease);
   }
   .accordion li:hover :global(img),
   .accordion li:focus-within :global(img) {
     filter: none;
-    transform: scale(1.035);
+    transform: scale(1.04);
   }
   .acc-shade {
     position: absolute;
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(13, 15, 20, 0.22),
-      rgba(13, 15, 20, 0.84)
+      rgba(13, 15, 20, 0.2),
+      rgba(13, 15, 20, 0.86)
     );
     pointer-events: none;
   }
   .acc-title {
     position: absolute;
-    top: 1.6rem;
+    top: 1.8rem;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 1.18rem;
-    font-weight: 700;
-    letter-spacing: 0.28em;
+    font-size: 1.24rem;
+    font-weight: 800;
+    letter-spacing: 0.3em;
     white-space: nowrap;
     transition:
       left 0.45s var(--ease),
@@ -309,15 +342,15 @@ const galleryPreview = [
     position: absolute;
     left: 1.35rem;
     right: 1.35rem;
-    bottom: 1.3rem;
-    font-size: 0.92rem;
-    line-height: 1.65;
-    color: rgba(255, 255, 255, 0.9);
+    bottom: 1.35rem;
+    font-size: 0.94rem;
+    line-height: 1.68;
+    color: rgba(255, 255, 255, 0.92);
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
     transition:
-      opacity 0.45s 0.1s,
-      transform 0.45s 0.1s var(--ease);
+      opacity 0.45s 0.12s,
+      transform 0.5s 0.12s var(--ease);
   }
   .accordion li:hover .acc-lead,
   .accordion li:focus-within .acc-lead {
@@ -330,7 +363,7 @@ const galleryPreview = [
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    padding-block: clamp(5rem, 11vw, 8.5rem);
+    padding-block: clamp(5rem, 11vw, 8.8rem);
     color: #fff;
   }
   .band-bg {
@@ -342,7 +375,7 @@ const galleryPreview = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: brightness(0.36) saturate(0.92);
+    filter: brightness(0.36) saturate(0.95);
   }
   .band::after {
     content: "";
@@ -353,8 +386,8 @@ const galleryPreview = [
       linear-gradient(
         90deg,
         rgba(13, 15, 20, 0.72) 0%,
-        rgba(13, 15, 20, 0.45) 55%,
-        rgba(13, 15, 20, 0.25) 100%
+        rgba(13, 15, 20, 0.44) 55%,
+        rgba(13, 15, 20, 0.22) 100%
       ),
       linear-gradient(
         180deg,
@@ -372,24 +405,24 @@ const galleryPreview = [
   }
   .band-quote {
     margin: 0;
-    font-size: clamp(2.4rem, 6.4vw, 5rem);
+    font-size: clamp(2.4rem, 6.8vw, 5.4rem);
     font-weight: 800;
     letter-spacing: 0.1em;
     writing-mode: vertical-rl;
     line-height: 1.1;
-    text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
+    text-shadow: 0 0 36px rgba(226, 180, 109, 0.52);
   }
   .band-text {
     display: grid;
-    gap: 1.2rem;
+    gap: 1.25rem;
     justify-items: start;
     max-width: 32rem;
   }
   .band-text .mincho {
     margin: 0;
-    font-size: clamp(1.22rem, 2.3vw, 1.72rem);
+    font-size: clamp(1.24rem, 2.4vw, 1.78rem);
     line-height: 1.85;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.68);
   }
   .band-actions {
     display: flex;
@@ -409,44 +442,51 @@ const galleryPreview = [
     --c: rgba(255, 255, 255, 0.55);
   }
 
-  /* ---------- Gallery Preview ---------- */
-  .preview-grid {
+  /* ---------- Dual-Row Tilted Film Strip ---------- */
+  .fragments {
+    overflow: hidden;
+  }
+  .film {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.95rem;
+    transform: rotate(-2.5deg) scale(1.06);
+    margin-block: 1.2rem 2rem;
   }
-  .preview-card {
-    position: relative;
-    display: block;
-    aspect-ratio: 4 / 3;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
+  .film-row {
+    overflow: hidden;
   }
-  .preview-card :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .film-track {
+    display: flex;
+    gap: 0.95rem;
+    width: max-content;
+    animation: film-marquee 82s linear infinite;
   }
-  .preview-cap {
-    position: absolute;
-    inset: auto 0 0 0;
-    padding: 1.8rem 0.85rem 0.7rem;
-    background: linear-gradient(180deg, transparent, rgba(13, 15, 20, 0.85));
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 0.82rem;
-    opacity: 0;
-    transition: opacity 0.25s;
+  .film-row.rev .film-track {
+    animation-direction: reverse;
+    animation-duration: 70s;
   }
-  .preview-card:hover .preview-cap {
-    opacity: 1;
+  .film:hover .film-track {
+    animation-play-state: paused;
   }
-
-  @media (max-width: 900px) {
-    .preview-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @keyframes film-marquee {
+    to {
+      transform: translateX(-50%);
     }
   }
+  .film-frame {
+    height: clamp(140px, 18vw, 220px);
+    flex: none;
+    border: 1px solid var(--line);
+    padding: 5px;
+    background: var(--paper);
+    display: block;
+  }
+  .film-frame :global(img) {
+    height: 100%;
+    width: auto;
+    display: block;
+  }
+
   @media (max-width: 760px) {
     .accordion {
       flex-direction: column;

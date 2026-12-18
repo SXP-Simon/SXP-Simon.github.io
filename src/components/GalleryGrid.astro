@@ -169,14 +169,15 @@ const { items, filters = false } = Astro.props;
   }
   .filters button {
     --c: var(--accent);
-    background: var(--paper);
+    background: transparent;
     color: var(--ink-dim);
     border: 1px solid var(--line);
-    border-radius: var(--radius);
     padding: 0.42em 0.95em;
-    font-size: 0.84rem;
+    font-family: var(--font-dot);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.22s;
   }
   .filters button:hover {
     color: var(--ink);
@@ -211,7 +212,6 @@ const { items, filters = false } = Astro.props;
     width: 100%;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
     background: var(--paper);
     cursor: zoom-in;
     color: #fff;
