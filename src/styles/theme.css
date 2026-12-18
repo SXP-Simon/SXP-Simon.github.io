@@ -11,8 +11,8 @@
 
 :root {
   --font-mincho:
-    "Noto Serif SC", "Songti SC", "Source Han Serif SC", "STSong", "SimSun",
-    Georgia, serif;
+    "Shippori Mincho B1", "Noto Serif SC", "Songti SC", "Source Han Serif SC",
+    "STSong", "SimSun", Georgia, serif;
   --font-body:
     system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans SC", sans-serif;

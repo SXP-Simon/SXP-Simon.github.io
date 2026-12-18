@@ -4,6 +4,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
+import Countdown from "@/components/Countdown.astro";
 import PostCard from "@/components/PostCard.astro";
 import SceneImage from "@/components/SceneImage.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
@@ -54,6 +55,7 @@ const galleryPreview = [
             五幕放送 <span class="arrow">→</span>
           </a>
         </div>
+        <Countdown />
       </div>
     </section>
 
@@ -105,6 +107,19 @@ const galleryPreview = [
       </div>
       <div class="container-wide band-inner">
         <p class="band-quote mincho reveal">幸福に生きよ！</p>
+        <div class="band-text reveal" style="--d:.08s">
+          <p class="mincho">
+            世界并没有“另一边”。<br />坡道的尽头，是另一段日常。
+          </p>
+          <div class="band-actions">
+            <a class="denpa-btn" href={url("broadcast")}>
+              五幕放送 <span class="arrow">→</span>
+            </a>
+            <a class="denpa-btn ghost" href={url("about")}>
+              关于 <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -143,9 +158,9 @@ const galleryPreview = [
   /* ---------- Hero ---------- */
   .hero {
     position: relative;
-    min-height: min(84svh, 760px);
+    min-height: min(88svh, 800px);
     display: grid;
-    align-items: end;
+    align-items: center;
     overflow: hidden;
     color: #fff;
     isolation: isolate;
@@ -174,22 +189,22 @@ const galleryPreview = [
       ),
       linear-gradient(
         90deg,
-        rgba(13, 15, 20, 0.72) 0%,
-        rgba(13, 15, 20, 0.32) 48%,
-        transparent 78%
+        rgba(13, 15, 20, 0.78) 0%,
+        rgba(13, 15, 20, 0.36) 50%,
+        transparent 80%
       );
   }
   .hero-inner {
     display: grid;
-    gap: 1.75rem;
+    gap: 1.6rem;
     justify-items: start;
-    padding-block: 8rem clamp(3.5rem, 8vh, 5.5rem);
+    padding-block: 7.5rem 4.5rem;
   }
   .hero-title {
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(2.6rem, 6.8vw, 5.2rem);
-    line-height: 1.12;
+    font-weight: 800;
+    font-size: clamp(2.7rem, 6.8vw, 5.4rem);
+    line-height: 1.1;
     letter-spacing: 0.08em;
     text-shadow: 0 4px 32px rgba(0, 0, 0, 0.55);
   }
@@ -200,7 +215,7 @@ const galleryPreview = [
   }
   .hero-actions .denpa-btn {
     color: #fff;
-    background: rgba(13, 15, 20, 0.42);
+    background: rgba(13, 15, 20, 0.45);
     backdrop-filter: blur(8px);
     --c: var(--sunflower);
   }
@@ -315,7 +330,7 @@ const galleryPreview = [
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    padding-block: clamp(4.5rem, 11vw, 8rem);
+    padding-block: clamp(5rem, 11vw, 8.5rem);
     color: #fff;
   }
   .band-bg {
@@ -334,25 +349,64 @@ const galleryPreview = [
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(
-      180deg,
-      var(--bg),
-      rgba(13, 15, 20, 0.35) 28%,
-      rgba(13, 15, 20, 0.35) 72%,
-      var(--bg)
-    );
+    background:
+      linear-gradient(
+        90deg,
+        rgba(13, 15, 20, 0.72) 0%,
+        rgba(13, 15, 20, 0.45) 55%,
+        rgba(13, 15, 20, 0.25) 100%
+      ),
+      linear-gradient(
+        180deg,
+        var(--bg),
+        transparent 22%,
+        transparent 78%,
+        var(--bg)
+      );
   }
   .band-inner {
     display: grid;
-    place-items: center;
+    grid-template-columns: auto 1fr;
+    gap: clamp(2rem, 6vw, 5.5rem);
+    align-items: center;
   }
   .band-quote {
     margin: 0;
-    font-size: clamp(2rem, 5.4vw, 4.2rem);
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-align: center;
+    font-size: clamp(2.4rem, 6.4vw, 5rem);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    writing-mode: vertical-rl;
+    line-height: 1.1;
     text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
+  }
+  .band-text {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+    max-width: 32rem;
+  }
+  .band-text .mincho {
+    margin: 0;
+    font-size: clamp(1.22rem, 2.3vw, 1.72rem);
+    line-height: 1.85;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+  }
+  .band-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .band-actions .denpa-btn {
+    color: #fff;
+    background: rgba(13, 15, 20, 0.45);
+    backdrop-filter: blur(8px);
+    --c: var(--sunflower);
+  }
+  .band-actions .denpa-btn:hover {
+    color: #12100c;
+  }
+  .band-actions .ghost {
+    --c: rgba(255, 255, 255, 0.55);
   }
 
   /* ---------- Gallery Preview ---------- */
@@ -415,6 +469,12 @@ const galleryPreview = [
     }
     .acc-lead {
       display: none;
+    }
+    .band-inner {
+      grid-template-columns: 1fr;
+    }
+    .band-quote {
+      writing-mode: horizontal-tb;
     }
   }
 </style>

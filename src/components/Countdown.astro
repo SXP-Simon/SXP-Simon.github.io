@@ -1,0 +1,138 @@
+---
+/** 距离下一个 7 月 20 日 */
+---
+
+<div class="countdown" data-countdown>
+  <p class="label">
+    <span class="blink" aria-hidden="true">●</span> 世界の終わりまで
+  </p>
+  <div class="digits mono" aria-live="off">
+    <span><b data-d>---</b><small>日</small></span>
+    <span><b data-h>--</b><small>时</small></span>
+    <span><b data-m>--</b><small>分</small></span>
+    <span><b data-s>--</b><small>秒</small></span>
+  </div>
+  <p class="note mincho" data-note>※ 预言是假的。明天也会到来。</p>
+</div>
+
+<script>
+  function mountCountdown() {
+    const root = document.querySelector<HTMLElement>("[data-countdown]");
+    if (!root) return;
+    const pick = (k: string) => root.querySelector<HTMLElement>(`[data-${k}]`);
+    const pad = (n: number, l = 2) => String(n).padStart(l, "0");
+
+    const tick = () => {
+      const dEl = pick("d");
+      const hEl = pick("h");
+      const mEl = pick("m");
+      const sEl = pick("s");
+      const noteEl = pick("note");
+      if (!dEl || !hEl || !mEl || !sEl || !noteEl) return;
+
+      const now = new Date();
+      if (now.getMonth() === 6 && now.getDate() === 20) {
+        dEl.textContent = "000";
+        hEl.textContent = mEl.textContent = sEl.textContent = "00";
+        noteEl.textContent = "今日、世界は終わる。看，天空还是那么蓝。";
+        return;
+      }
+      let target = new Date(now.getFullYear(), 6, 20);
+      if (target <= now) target = new Date(now.getFullYear() + 1, 6, 20);
+      const diff = Math.floor((target.getTime() - now.getTime()) / 1000);
+      dEl.textContent = pad(Math.floor(diff / 86400), 3);
+      hEl.textContent = pad(Math.floor((diff % 86400) / 3600));
+      mEl.textContent = pad(Math.floor((diff % 3600) / 60));
+      sEl.textContent = pad(diff % 60);
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener(
+      "astro:before-swap",
+      () => window.clearInterval(timer),
+      { once: true }
+    );
+  }
+
+  document.addEventListener("astro:page-load", mountCountdown);
+  mountCountdown();
+</script>
+
+<style>
+  .countdown {
+    display: inline-grid;
+    gap: 0.5rem;
+    padding: 0.95rem 1.3rem;
+    border: 1px solid color-mix(in srgb, var(--red) 48%, transparent);
+    background: rgba(13, 15, 20, 0.52);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    position: relative;
+  }
+  .countdown::before,
+  .countdown::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--red);
+  }
+  .countdown::before {
+    top: -3px;
+    left: -3px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .countdown::after {
+    bottom: -3px;
+    right: -3px;
+    border-left: 0;
+    border-top: 0;
+  }
+  .label {
+    margin: 0;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .blink {
+    color: var(--red);
+    margin-right: 0.35rem;
+    animation: cd-blink 1.2s steps(1) infinite;
+  }
+  @keyframes cd-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .digits {
+    display: flex;
+    gap: 0.95rem;
+    font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+    line-height: 1.05;
+  }
+  .digits span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.18rem;
+  }
+  .digits b {
+    font-weight: 500;
+    color: #fff;
+    text-shadow:
+      0 0 12px rgba(212, 86, 96, 0.65),
+      1.5px 0 rgba(108, 184, 212, 0.4),
+      -1.5px 0 rgba(217, 91, 128, 0.4);
+    font-variant-numeric: tabular-nums;
+  }
+  .digits small {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.58);
+  }
+  .note {
+    margin: 0;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+</style>
