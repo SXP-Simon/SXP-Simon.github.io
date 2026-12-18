@@ -25,6 +25,10 @@ import config from "./astro-paper.config";
 
 export default defineConfig({
   site: config.site.url,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
   integrations: [
     mdx(),
     icon(),
@@ -72,8 +76,16 @@ export default defineConfig({
       provider: fontProviders.local(),
       options: {
         variants: [
-          { src: ["./src/assets/fonts/NotoSerifSC-400.woff"], weight: 400, style: "normal" },
-          { src: ["./src/assets/fonts/NotoSerifSC-700.woff"], weight: 700, style: "normal" },
+          {
+            src: ["./src/assets/fonts/NotoSerifSC-400.woff"],
+            weight: 400,
+            style: "normal",
+          },
+          {
+            src: ["./src/assets/fonts/NotoSerifSC-700.woff"],
+            weight: 700,
+            style: "normal",
+          },
         ],
       },
     },

@@ -139,10 +139,9 @@ const rssHref = getRelativeLocaleUrl(
       <slot />
     </div>
 
-    <div class="scanbar" aria-hidden="true" transition:persist="scanbar"></div>
-    <div class="vignette" aria-hidden="true" transition:persist="vignette">
-    </div>
-    <div class="crt" aria-hidden="true" transition:persist="crt"></div>
+    <div class="scanbar" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="crt" aria-hidden="true"></div>
 
     {!hideAudioDock && <AudioDock />}
 
