@@ -1,17 +1,17 @@
 @plugin "@tailwindcss/typography";
 
 @layer base {
-  /* ===== Literary + Technical Prose Styles ===== */
+  /* ===== Editorial Reading Typography ===== */
   .app-prose {
     @apply prose;
-    line-height: 2.02;
-    letter-spacing: 0.02em;
+    line-height: 1.95;
+    letter-spacing: 0.015em;
 
     :is(h1, h2, h3, h4) {
       font-family: var(--font-mincho);
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      line-height: 1.48;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.45;
     }
 
     h1,
@@ -26,77 +26,46 @@
       font-style: normal;
     }
 
-    /* Section marks: glowing rotated diamond for h2, hairline rule for h3 */
     h2 {
       position: relative;
-      margin-top: 2.6em;
-      padding-left: 1.15em;
+      margin-top: 2.4em;
+      padding-left: 0.95em;
     }
     h2::before {
       content: "";
       position: absolute;
-      left: 0.1em;
-      top: 0.74em;
-      width: 0.45em;
-      height: 0.45em;
+      left: 0.05em;
+      top: 0.72em;
+      width: 0.36em;
+      height: 0.36em;
       background: var(--accent);
-      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
       transform: translateY(-50%) rotate(45deg);
-    }
-    h3 {
-      display: flex;
-      align-items: baseline;
-      gap: 0.6em;
-    }
-    h3::before {
-      content: "";
-      flex: none;
-      width: 0.9em;
-      height: 1px;
-      background: var(--accent);
-      transform: translateY(-0.32em);
     }
 
     strong {
-      font-weight: 700;
-      background: linear-gradient(
-        transparent 62%,
-        color-mix(in srgb, var(--accent) 32%, transparent) 62%
-      );
-      padding-inline: 0.08em;
-    }
-
-    em {
-      font-style: italic;
+      font-weight: 650;
     }
 
     a:not(:has(img)) {
       text-decoration-line: underline;
       text-decoration-style: solid;
       text-decoration-thickness: 1px;
-      text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
       transition:
         color 0.2s ease,
-        text-decoration-color 0.2s ease,
-        text-decoration-thickness 0.2s ease;
+        text-decoration-color 0.2s ease;
     }
     a:not(:has(img)):hover {
       text-decoration-color: var(--accent);
-      text-decoration-thickness: 2px;
-    }
-
-    ul > li::marker {
-      content: "◇  ";
-      font-size: 0.78em;
     }
 
     :not(pre) > code {
-      font-family: var(--font-dot);
+      font-family: var(--font-mono);
       border: 1px solid var(--line);
-      background: var(--paper);
-      padding: 0.12em 0.45em;
+      background: var(--muted);
+      padding: 0.12em 0.42em;
       font-size: 0.86em;
-      border-radius: 2px;
+      border-radius: 3px;
     }
 
     p,
@@ -110,7 +79,7 @@
     }
 
     a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-foreground hover:text-accent wrap-break-word underline-offset-4 focus-visible:no-underline;
     }
 
     ul {
@@ -123,23 +92,14 @@
 
     hr {
       @apply border-0;
-      height: auto;
-      margin-block: 3.2em;
-      text-align: center;
-      overflow: visible;
-    }
-    hr::after {
-      content: "✦  ✦  ✦";
-      color: var(--accent);
-      font-size: 0.8rem;
-      letter-spacing: 0.45em;
-      opacity: 0.9;
+      height: 1px;
+      background: var(--line);
+      margin-block: 2.8em;
     }
 
     img {
       @apply border-border mx-auto border;
-      border-radius: 2px;
-      box-shadow: var(--shadow);
+      border-radius: 3px;
     }
 
     img[role="button"] {
@@ -191,7 +151,7 @@
     }
 
     code {
-      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      @apply bg-muted text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
     }
 
     .astro-code code {
@@ -201,38 +161,17 @@
     blockquote {
       @apply wrap-break-word after:content-none [&_p]:before:content-none [&_p]:after:content-none;
       position: relative;
-      margin-block: 2.2em;
-      padding: 1.2em 1.5em 1.2em 2.6em;
-      border-inline-start: 2px solid var(--red);
-      background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--red) 11%, transparent),
-        transparent 85%
-      );
+      margin-block: 2em;
+      padding: 0.9em 1.3em;
+      border-inline-start: 2px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
       font-family: var(--font-mincho);
       font-style: normal;
-      color: color-mix(in srgb, var(--foreground) 90%, transparent);
+      color: color-mix(in srgb, var(--foreground) 88%, transparent);
 
       p {
-        margin-block: 0.4em;
+        margin-block: 0.35em;
       }
-    }
-    blockquote::before {
-      content: "「";
-      position: absolute;
-      left: 0.45em;
-      top: 0.25em;
-      font: 400 2.3em/1 var(--font-mincho);
-      color: var(--red);
-      opacity: 0.72;
-    }
-
-    .denpa {
-      font-family: var(--font-dot);
-      color: var(--cyan);
-      letter-spacing: 0.2em;
-      text-align: center;
-      text-shadow: 0 0 10px var(--cyan);
     }
 
     details:not(.callout) {
@@ -247,7 +186,6 @@
       @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
 
-    /* KaTeX Math formulas contrast fix */
     .katex,
     .katex-display,
     .katex-html,
@@ -259,7 +197,7 @@
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
     @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
   html[data-theme="dark"] .astro-code {
@@ -281,9 +219,9 @@
     }
   }
 
-  /* ===== Mermaid Diagrams Styling & Dark Mode Contrast ===== */
+  /* ===== Mermaid Diagrams ===== */
   .mermaid-diagram {
-    @apply border-border bg-muted/40 dark:bg-muted/30 hover:border-accent/50 relative my-6 cursor-zoom-in overflow-x-auto rounded-sm border p-5 shadow-xs backdrop-blur-sm transition-all select-none;
+    @apply border-border bg-muted/50 hover:border-accent/50 relative my-6 cursor-zoom-in overflow-x-auto rounded border p-5 transition-colors select-none;
 
     svg {
       min-width: min(100%, 580px);
@@ -298,8 +236,8 @@
     .node polygon,
     .node circle,
     .node path {
-      fill: #12163b !important;
-      stroke: #6172c7 !important;
+      fill: #181c26 !important;
+      stroke: #4c566a !important;
     }
 
     .node text,
@@ -311,25 +249,25 @@
     .actor text,
     .messageText,
     .labelText {
-      fill: #ecebf7 !important;
-      color: #ecebf7 !important;
+      fill: #eaecef !important;
+      color: #eaecef !important;
     }
 
     .flowchart-link,
     .messageLine0,
     .messageLine1 {
-      stroke: #9aa8ff !important;
+      stroke: #8c96a8 !important;
     }
 
     .marker,
     #crosshead path {
-      fill: #9aa8ff !important;
-      stroke: #9aa8ff !important;
+      fill: #8c96a8 !important;
+      stroke: #8c96a8 !important;
     }
 
     .edgeLabel rect,
     .edgeLabel polygon {
-      fill: #0b0e28 !important;
+      fill: #13161e !important;
       opacity: 0.95;
     }
   }

@@ -11,90 +11,78 @@
 
 :root {
   --font-mincho:
-    "Shippori Mincho B1", "Noto Serif SC", "Songti SC", "Source Han Serif SC",
-    "SimSun", serif;
+    "Noto Serif SC", "Songti SC", "Source Han Serif SC", "STSong", "SimSun",
+    Georgia, serif;
   --font-body:
-    "Noto Serif SC", "Shippori Mincho B1", "Songti SC", "PingFang SC", serif;
-  --font-dot:
-    "DotGothic16", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono",
-    monospace;
-  --font-en: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
-  /* Compatibility aliases for existing blog components */
-  --station-sans:
-    system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei",
-    sans-serif;
+  /* Compatibility aliases */
+  --station-sans: var(--font-body);
   --station-serif: var(--font-mincho);
-  --station-mono: var(--font-dot);
+  --station-mono: var(--font-mono);
   --station-display: var(--font-mincho);
 
-  --red: #e0414f;
-  --sunflower: #f4c34d;
-  --cyan: #6ee7ff;
-  --magenta: #ff3d81;
+  --red: #d45660;
+  --sunflower: #e2b46d;
+  --cyan: #6cb8d4;
+  --magenta: #d95b80;
 
-  --radius: 2px;
-  --max: 1180px;
-  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --radius: 4px;
+  --max: 1120px;
+  --ease: cubic-bezier(0.22, 0.72, 0.16, 1);
 }
 
-/* 銀河 (Night / Dark) — default Subahibi nocturnal atmosphere */
+/* 夜色 (Dark) — 克制深墨底色，无紫色渐变干扰 */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #06071a;
-  --bg-2: #0f1240;
-  --ink: #ecebf7;
-  --ink-dim: #b4b3d4;
-  --ink-faint: #75749c;
-  --paper: rgba(14, 16, 48, 0.68);
-  --paper-solid: #0e1030;
-  --line: rgba(170, 180, 255, 0.17);
-  --glow: rgba(140, 160, 255, 0.45);
-  --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.82);
-  --sky:
-    radial-gradient(120% 80% at 70% -10%, #2a2f86 0%, transparent 55%),
-    radial-gradient(90% 70% at 0% 100%, #3a1a4a 0%, transparent 60%),
-    linear-gradient(180deg, #05061a 0%, #0a0c2c 55%, #120d2c 100%);
+  --bg: #0d0f14;
+  --bg-2: #13161e;
+  --ink: #eaecef;
+  --ink-dim: #9aa1b0;
+  --ink-faint: #6c7384;
+  --paper: #13161e;
+  --paper-solid: #13161e;
+  --line: rgba(255, 255, 255, 0.09);
+  --shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.72);
 
-  --background: #06071a;
-  --foreground: #ecebf7;
-  --accent: #f4c34d;
-  --accent-foreground: #0b0b1e;
-  --muted: rgba(22, 26, 68, 0.76);
-  --muted-foreground: #a8a7ca;
-  --border: rgba(170, 180, 255, 0.17);
+  --background: #0d0f14;
+  --foreground: #eaecef;
+  --accent: #e2b46d;
+  --accent-foreground: #12100c;
+  --muted: #181c26;
+  --muted-foreground: #969eae;
+  --border: rgba(255, 255, 255, 0.1);
 }
 
-/* 空 (Day / Light) — translucent summer sky atmosphere */
+/* 昼间 (Light) — 温润纸张底色，专注长文阅读 */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #d8ecf8;
-  --bg-2: #fffaf0;
-  --ink: #1b2140;
-  --ink-dim: #464f72;
-  --ink-faint: #7b83a4;
-  --paper: rgba(255, 255, 255, 0.78);
-  --paper-solid: #fbfdff;
-  --line: rgba(27, 33, 64, 0.14);
-  --glow: rgba(255, 255, 255, 0.92);
-  --shadow: 0 20px 50px -25px rgba(30, 60, 110, 0.42);
-  --sky:
-    radial-gradient(80% 60% at 85% 0%, #ffffff 0%, transparent 60%),
-    linear-gradient(180deg, #78b9ea 0%, #b4daf5 35%, #eaf5fc 72%, #fff5e6 100%);
+  --bg: #f7f6f2;
+  --bg-2: #ffffff;
+  --ink: #1a1d24;
+  --ink-dim: #575e6e;
+  --ink-faint: #848b9b;
+  --paper: #ffffff;
+  --paper-solid: #ffffff;
+  --line: rgba(24, 28, 38, 0.1);
+  --shadow: 0 14px 36px -22px rgba(18, 22, 32, 0.18);
 
-  --red: #c8323c;
-  --cyan: #167ec2;
-  --magenta: #d42668;
-  --sunflower: #e5a920;
+  --red: #be3a44;
+  --cyan: #1f7ca8;
+  --magenta: #c43663;
+  --sunflower: #c2882b;
 
-  --background: #eaf4fc;
-  --foreground: #1b2140;
-  --accent: #b87414;
-  --accent-foreground: #fffdf8;
-  --muted: rgba(255, 255, 255, 0.72);
-  --muted-foreground: #4c5578;
-  --border: rgba(27, 33, 64, 0.15);
+  --background: #f7f6f2;
+  --foreground: #1a1d24;
+  --accent: #9a6318;
+  --accent-foreground: #fffdf9;
+  --muted: #efede7;
+  --muted-foreground: #586070;
+  --border: rgba(24, 28, 38, 0.11);
 }

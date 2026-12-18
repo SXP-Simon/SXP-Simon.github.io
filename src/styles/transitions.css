@@ -1,4 +1,4 @@
-/* Glitch-inspired subtle page transitions compatible with Astro ClientRouter */
+/* Calm, clean page transitions */
 #main-content {
   view-transition-name: page-content;
 }
@@ -13,30 +13,19 @@ body > .page-shell > footer {
 }
 
 @keyframes page-leave {
-  0% {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-  45% {
-    transform: translateX(-4px) skewX(2deg);
-    filter: hue-rotate(30deg) contrast(1.25);
-  }
-  100% {
+  to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 }
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
-    filter: blur(3px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @keyframes shell-leave {
@@ -57,8 +46,8 @@ body > .page-shell > footer {
   pointer-events: none;
 }
 ::view-transition-group(*) {
-  animation-duration: 340ms;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 0.72, 0.16, 1);
 }
 ::view-transition-group(page-content),
 ::view-transition-group(page-footer),
@@ -66,20 +55,20 @@ body > .page-shell > footer {
   animation: none;
 }
 ::view-transition-old(page-content) {
-  animation: page-leave 200ms steps(5) both;
+  animation: page-leave 160ms ease-out both;
 }
 ::view-transition-new(page-content) {
-  animation: page-enter 380ms cubic-bezier(0.2, 0.7, 0.1, 1) 40ms both;
+  animation: page-enter 280ms cubic-bezier(0.22, 0.72, 0.16, 1) 30ms both;
 }
 ::view-transition-old(site-header),
 ::view-transition-old(page-footer),
 ::view-transition-old(root) {
-  animation: shell-leave 180ms ease-out both;
+  animation: shell-leave 150ms ease-out both;
 }
 ::view-transition-new(site-header),
 ::view-transition-new(page-footer),
 ::view-transition-new(root) {
-  animation: shell-enter 280ms ease-out both;
+  animation: shell-enter 220ms ease-out both;
 }
 ::view-transition-image-pair(*) {
   isolation: auto;
@@ -90,10 +79,10 @@ body > .page-shell > footer {
 }
 
 html[data-astro-transition-fallback="old"] #main-content {
-  animation: page-leave 200ms steps(5) both;
+  animation: page-leave 160ms ease-out both;
 }
 html[data-astro-transition-fallback="new"] #main-content {
-  animation: page-enter 380ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation: page-enter 280ms cubic-bezier(0.22, 0.72, 0.16, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
