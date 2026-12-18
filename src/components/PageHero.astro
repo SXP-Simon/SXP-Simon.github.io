@@ -4,12 +4,10 @@ import type { FrameKey } from "@/data/frames";
 
 interface Props {
   frame: FrameKey;
-  eyebrow: string;
   title: string;
-  sub?: string;
   compact?: boolean;
 }
-const { frame, eyebrow, title, sub, compact = false } = Astro.props;
+const { frame, title, compact = false } = Astro.props;
 ---
 
 <section class:list={["page-hero", { compact }]}>
@@ -24,11 +22,7 @@ const { frame, eyebrow, title, sub, compact = false } = Astro.props;
   </div>
   <div class="ph-shade" aria-hidden="true"></div>
   <div class="container-wide ph-inner">
-    <p class="eyebrow ph-eyebrow">{eyebrow}</p>
-    <h1 class="ph-title mincho">
-      <span class="glitch" data-text={title}>{title}</span>
-    </h1>
-    {sub && <p class="ph-sub en">{sub}</p>}
+    <h1 class="ph-title mincho">{title}</h1>
     <slot />
   </div>
 </section>
@@ -36,7 +30,7 @@ const { frame, eyebrow, title, sub, compact = false } = Astro.props;
 <style>
   .page-hero {
     position: relative;
-    min-height: min(56vh, 490px);
+    min-height: min(44vh, 380px);
     display: grid;
     align-items: end;
     overflow: hidden;
@@ -44,7 +38,7 @@ const { frame, eyebrow, title, sub, compact = false } = Astro.props;
     color: #fff;
   }
   .page-hero.compact {
-    min-height: min(44vh, 380px);
+    min-height: min(34vh, 300px);
   }
   .ph-bg {
     position: absolute;
@@ -55,8 +49,7 @@ const { frame, eyebrow, title, sub, compact = false } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scale(1.04);
-    filter: brightness(0.74) saturate(1.06);
+    filter: brightness(0.62);
   }
   .ph-shade {
     position: absolute;
@@ -65,44 +58,21 @@ const { frame, eyebrow, title, sub, compact = false } = Astro.props;
     background:
       linear-gradient(
         180deg,
-        rgba(6, 7, 26, 0.48) 0%,
-        rgba(6, 7, 26, 0.28) 42%,
+        rgba(13, 15, 20, 0.48) 0%,
+        rgba(13, 15, 20, 0.28) 45%,
         var(--bg) 100%
       ),
-      linear-gradient(
-        90deg,
-        rgba(6, 7, 26, 0.68) 0%,
-        rgba(6, 7, 26, 0.25) 55%,
-        transparent 100%
-      );
-  }
-  :global(:root[data-theme="light"]) .ph-shade {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(15, 30, 70, 0.45) 0%,
-        rgba(15, 30, 70, 0.22) 45%,
-        var(--bg) 100%
-      ),
-      linear-gradient(90deg, rgba(15, 30, 70, 0.52) 0%, transparent 72%);
+      linear-gradient(90deg, rgba(13, 15, 20, 0.62) 0%, transparent 68%);
   }
   .ph-inner {
-    padding-block: 7.5rem 2.8rem;
-  }
-  .ph-eyebrow {
-    color: rgba(255, 255, 255, 0.8);
+    padding-block: 6.5rem 2.2rem;
   }
   .ph-title {
-    margin: 0.55rem 0 0;
-    font-size: clamp(2.1rem, 5.4vw, 4rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: 0.08em;
-    text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
-  }
-  .ph-sub {
-    margin: 0.65rem 0 0;
-    font-size: clamp(1rem, 1.9vw, 1.32rem);
-    color: rgba(255, 255, 255, 0.84);
+    margin: 0;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
   }
 </style>

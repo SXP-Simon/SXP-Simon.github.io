@@ -1,25 +1,19 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import SceneImage from "@/components/SceneImage.astro";
-import Signal from "@/components/Signal.astro";
 import { resolvePostAtmosphere } from "@/data/subahibi";
 import { getPostUrl } from "@/utils/getPostPaths";
 import config from "@/config";
 
 interface Props {
   post: CollectionEntry<"posts">;
-  index: number;
   variant?: "card" | "row";
 }
 
-const { post, index, variant = "card" } = Astro.props;
+const { post, variant = "card" } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 const href = getPostUrl(post.id, post.filePath, locale);
-const { frame, chapter, signal } = resolvePostAtmosphere(
-  post.id,
-  post.data.tags
-);
-const no = String(index).padStart(3, "0");
+const { frame, chapter } = resolvePostAtmosphere(post.id, post.data.tags);
 
 const date =
   post.data.modDatetime && post.data.modDatetime > post.data.pubDatetime
@@ -48,36 +42,14 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
         variant={variant === "row" ? "mobile" : "thumb"}
         decorative
       />
-      <span class="no dot">#{no}</span>
     </div>
 
     <div class="card-body">
-      <p class="meta dot">
-        <time datetime={date.toISOString()}>{formattedDate}</time>
-        <span class="chap">{chapter.no} · {chapter.title}</span>
-      </p>
-
-      <h3 class="title mincho">
-        <span class="glitch" data-text={post.data.title}>{post.data.title}</span
-        >
-      </h3>
-
+      <time class="meta mono" datetime={date.toISOString()}>
+        {formattedDate}
+      </time>
+      <h3 class="title mincho">{post.data.title}</h3>
       <p class="desc">{post.data.description}</p>
-
-      {
-        post.data.tags.length > 0 && (
-          <ul class="tag-row" aria-label="文章标签">
-            {post.data.tags.slice(0, 4).map(tag => (
-              <li class="dot">#{tag}</li>
-            ))}
-          </ul>
-        )
-      }
-
-      <div class="foot">
-        <Signal level={signal} />
-        <span class="more dot">READ <span aria-hidden="true">→</span></span>
-      </div>
     </div>
   </a>
 </article>
@@ -91,140 +63,79 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
     height: 100%;
     background: var(--paper);
     border: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    border-radius: var(--radius);
+    overflow: hidden;
     transition:
-      border-color 0.35s,
-      transform 0.48s var(--ease),
-      box-shadow 0.48s;
-    position: relative;
-  }
-  .card-link::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 0;
-    height: 2px;
-    background: var(--c);
-    box-shadow: 0 0 10px var(--c);
-    transition: width 0.55s var(--ease);
-    z-index: 2;
+      border-color 0.25s,
+      transform 0.35s var(--ease),
+      box-shadow 0.35s;
   }
   .card-link:hover {
     border-color: color-mix(in srgb, var(--c) 55%, transparent);
-    transform: translateY(-4px);
+    transform: translateY(-2px);
     box-shadow: var(--shadow);
-  }
-  .card-link:hover::before {
-    width: calc(100% + 2px);
   }
 
   .cover {
     aspect-ratio: 16 / 10;
     position: relative;
-    background: var(--paper-solid);
+    background: var(--muted);
   }
   .cover :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .no {
-    position: absolute;
-    left: 0.8rem;
-    top: 0.7rem;
-    font-size: 0.7rem;
-    color: #fff;
-    background: rgba(6, 7, 26, 0.65);
-    backdrop-filter: blur(4px);
-    padding: 0.12em 0.58em;
-    border-left: 2px solid var(--c);
-  }
 
   .card-body {
-    padding: 1.25rem 1.4rem 1.15rem;
+    padding: 1.2rem 1.35rem 1.35rem;
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
   }
   .meta {
-    margin: 0;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     color: var(--ink-faint);
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .chap {
-    color: var(--c);
+    letter-spacing: 0.04em;
   }
   .title {
-    margin: 0.18rem 0 0;
-    font-size: 1.22rem;
-    font-weight: 800;
-    line-height: 1.45;
-    letter-spacing: 0.04em;
+    margin: 0;
+    font-size: 1.14rem;
+    font-weight: 700;
+    line-height: 1.48;
     color: var(--ink);
+    transition: color 0.2s;
+  }
+  .card-link:hover .title {
+    color: var(--accent);
   }
   .desc {
-    margin: 0.25rem 0 0;
+    margin: 0.15rem 0 0;
     color: var(--ink-dim);
     font-size: 0.88rem;
-    line-height: 1.82;
+    line-height: 1.75;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .tag-row {
-    list-style: none;
-    margin: 0.4rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .tag-row li {
-    font-size: 0.64rem;
-    padding: 0.12em 0.55em;
-    border: 1px solid var(--line);
-    color: var(--ink-dim);
-  }
-  .foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: auto;
-    padding-top: 0.85rem;
-  }
-  .more {
-    font-size: 0.68rem;
-    color: var(--c);
-    letter-spacing: 0.22em;
-  }
-  .more span {
-    display: inline-block;
-    transition: transform 0.28s;
-  }
-  .card-link:hover .more span {
-    transform: translateX(5px);
-  }
 
-  /* Featured horizontal row variant */
   .row .card-link {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
   .row .cover {
     aspect-ratio: auto;
-    min-height: 250px;
+    min-height: 240px;
   }
   .row .card-body {
-    padding: 1.75rem 2rem;
+    padding: 1.6rem 2rem;
     justify-content: center;
   }
   .row .title {
-    font-size: clamp(1.35rem, 2.2vw, 1.62rem);
+    font-size: clamp(1.25rem, 2.1vw, 1.52rem);
+  }
+  .row .desc {
+    -webkit-line-clamp: 3;
   }
 
   @media (max-width: 760px) {
@@ -236,7 +147,7 @@ const formattedDate = new Intl.DateTimeFormat("sv-SE", {
       min-height: 0;
     }
     .row .card-body {
-      padding: 1.25rem 1.35rem;
+      padding: 1.2rem 1.35rem 1.35rem;
     }
   }
 </style>
