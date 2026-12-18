@@ -8,13 +8,11 @@ import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const url = (path: string) => getRelativeLocaleUrl(locale, path);
-
 const posts = getSortedPosts(await getCollection("posts"));
 
 type CmdItem = {
   group: string;
   title: string;
-  sub?: string;
   keywords?: string;
   href?: string;
   action?: string;
@@ -22,102 +20,54 @@ type CmdItem = {
 
 const items: CmdItem[] = [
   ...posts.map(p => ({
-    group: "文章 · Posts",
+    group: "文章",
     title: p.data.title,
-    sub: p.data.tags.join(" · "),
     keywords: `${p.data.title} ${p.data.description} ${p.data.tags.join(" ")}`,
     href: getPostUrl(p.id, p.filePath, locale),
   })),
   ...CHAPTERS.map(c => ({
-    group: "章节 · Chapters",
-    title: `${c.no}. ${c.title}`,
-    sub: `${c.jp} — ${c.lead}`,
-    keywords: `${c.title} ${c.jp} ${c.en} ${c.lead}`,
+    group: "章节",
+    title: c.title,
+    keywords: `${c.title} ${c.lead}`,
     href: url(`chapters/${c.slug}`),
   })),
+  { group: "页面", title: "首页", keywords: "home 首页", href: url("") },
   {
-    group: "导航 · Pages",
-    title: "首页 / Down the Rabbit-Hole",
-    sub: "返回主观测站",
-    keywords: "home index 首页",
-    href: url(""),
-  },
-  {
-    group: "导航 · Pages",
-    title: "夜間放送 · 五幕互动视觉叙事",
-    sub: "全屏 CG 颗粒溶解 + 配乐叙事剧场",
-    keywords: "broadcast 放送 叙事 剧场 素晴日",
+    group: "页面",
+    title: "五幕放送",
+    keywords: "broadcast 放送 叙事",
     href: url("broadcast"),
   },
   {
-    group: "导航 · Pages",
-    title: "欠片画廊 · 21 Fragments",
-    sub: "按章节筛选与大图灯箱浏览",
-    keywords: "gallery 画廊 cg 欠片",
+    group: "页面",
+    title: "画廊",
+    keywords: "gallery 画廊 cg",
     href: url("gallery"),
   },
   {
-    group: "导航 · Pages",
-    title: "全文检索 · Pagefind Search",
-    sub: "检索文章正文与代码块内容",
-    keywords: "search 搜索 pagefind",
+    group: "页面",
+    title: "全文搜索",
+    keywords: "search 搜索",
     href: url("search"),
   },
   {
-    group: "导航 · Pages",
-    title: "时间归档 · Archives",
-    sub: "按年份与月份浏览全部记录",
-    keywords: "archives 归档 timeline",
+    group: "页面",
+    title: "归档",
+    keywords: "archives 归档",
     href: url("archives"),
   },
+  { group: "页面", title: "关于", keywords: "about 关于", href: url("about") },
   {
-    group: "导航 · Pages",
-    title: "关于 Helian · About",
-    sub: "个人档案、GitHub 动态与追番记录",
-    keywords: "about 关于 helian simon",
-    href: url("about"),
-  },
-  {
-    group: "电波控制 · Controls",
-    title: "切换主题：空 (Day) / 銀河 (Night)",
-    sub: "即时切换昼夜视觉与星空画布",
-    keywords: "theme dark light 主题 昼夜 空 银河",
+    group: "操作",
+    title: "切换昼夜主题",
+    keywords: "theme dark light 昼 夜 主题",
     action: "toggle-theme",
   },
   {
-    group: "电波控制 · Controls",
-    title: "播放 / 暂停《夜の向日葵》BGM",
-    sub: "松本文紀 · 跨页面不断流播放",
-    keywords: "bgm audio music 音乐 夜の向日葵 播放 暂停",
+    group: "操作",
+    title: "播放 / 暂停《夜晚的向日葵》",
+    keywords: "bgm audio music 音乐 播放 暂停",
     action: "toggle-bgm",
-  },
-  {
-    group: "电波控制 · Controls",
-    title: "切换 电波氛围 / 纯净阅读模式",
-    sub: "静音 CRT 扫描线、低语与高强度视觉特效",
-    keywords: "fx calm reading 纯净 阅读 电波 crt",
-    action: "toggle-fx",
-  },
-  {
-    group: "彩蛋信号 · Easter Eggs",
-    title: "触发彩蛋：向日葵花瓣雨 (kofuku)",
-    sub: "幸福に生きよ！",
-    keywords: "egg kofuku sunflower 向日葵 彩蛋",
-    action: "egg:kofuku",
-  },
-  {
-    group: "彩蛋信号 · Easter Eggs",
-    title: "触发彩蛋：空に落ちていく (sora)",
-    sub: "向着天空坠落（180° 翻转）",
-    keywords: "egg sora sky 天空 彩蛋",
-    action: "egg:sora",
-  },
-  {
-    group: "彩蛋信号 · Easter Eggs",
-    title: "触发彩蛋：7月20日 不連続存在 (0720)",
-    sub: "信号撕裂瞬间",
-    keywords: "egg 0720 discontinuity 彩蛋",
-    action: "egg:0720",
   },
 ];
 
@@ -128,31 +78,28 @@ const searchHref = url("search");
 <dialog
   class="cmd-dialog"
   id="cmd-palette"
-  aria-label="电波指令面板"
+  aria-label="快速检索"
   data-items={payload}
   data-search-url={searchHref}
 >
   <div class="cmd-panel">
     <div class="cmd-head">
-      <span class="cmd-prefix dot">CH.07 &gt;</span>
       <input
         type="search"
         class="cmd-input"
-        placeholder="搜索文章、章节、画廊，或输入指令（主题 / BGM / 纯净阅读）…"
+        placeholder="搜索文章、章节或页面…"
         autocomplete="off"
         spellcheck="false"
         data-cmd-input
       />
-      <kbd class="cmd-kbd dot">ESC</kbd>
+      <button type="button" class="cmd-close" data-cmd-close>关闭</button>
     </div>
 
     <div class="cmd-body" data-cmd-list role="listbox"></div>
 
-    <div class="cmd-foot dot">
-      <span>↑↓ 选择</span>
-      <span>↵ 执行</span>
+    <div class="cmd-foot">
       <a href={searchHref} class="cmd-fullsearch" data-cmd-fullsearch>
-        使用 Pagefind 全文检索 →
+        进入全文搜索 →
       </a>
     </div>
   </div>
@@ -162,7 +109,6 @@ const searchHref = url("search");
   type CmdItem = {
     group: string;
     title: string;
-    sub?: string;
     keywords?: string;
     href?: string;
     action?: string;
@@ -198,19 +144,10 @@ const searchHref = url("search");
         window.location.href = item.href;
         return;
       }
-      if (!item.action) return;
       if (item.action === "toggle-theme") {
         document.dispatchEvent(new CustomEvent("subahibi:toggle-theme"));
       } else if (item.action === "toggle-bgm") {
         document.dispatchEvent(new CustomEvent("subahibi:toggle-bgm"));
-      } else if (item.action === "toggle-fx") {
-        document.dispatchEvent(new CustomEvent("subahibi:toggle-fx"));
-      } else if (item.action.startsWith("egg:")) {
-        document.dispatchEvent(
-          new CustomEvent("subahibi:egg", {
-            detail: item.action.slice(4),
-          })
-        );
       }
     }
 
@@ -223,7 +160,7 @@ const searchHref = url("search");
       filtered = q
         ? items.filter(it => {
             const hay =
-              `${it.title} ${it.sub ?? ""} ${it.keywords ?? ""} ${it.group}`.toLowerCase();
+              `${it.title} ${it.keywords ?? ""} ${it.group}`.toLowerCase();
             return q.split(/\s+/).every(tok => hay.includes(tok));
           })
         : items;
@@ -231,7 +168,7 @@ const searchHref = url("search");
       if (activeIdx >= filtered.length) activeIdx = 0;
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="cmd-empty dot">未找到匹配项 · 按回车前往 Pagefind 全文检索「${q.replace(/</g, "&lt;")}」</div>`;
+        listEl.innerHTML = `<div class="cmd-empty">未找到匹配项，按回车进入全文搜索</div>`;
         return;
       }
 
@@ -245,7 +182,7 @@ const searchHref = url("search");
       const frag = document.createDocumentFragment();
       for (const [group, entries] of groups) {
         const heading = document.createElement("div");
-        heading.className = "cmd-group dot";
+        heading.className = "cmd-group";
         heading.textContent = group;
         frag.append(heading);
 
@@ -256,18 +193,7 @@ const searchHref = url("search");
           btn.setAttribute("role", "option");
           btn.setAttribute("aria-selected", String(idx === activeIdx));
           btn.dataset.idx = String(idx);
-
-          const main = document.createElement("span");
-          main.className = "cmd-item-title mincho";
-          main.textContent = item.title;
-          btn.append(main);
-
-          if (item.sub) {
-            const sub = document.createElement("span");
-            sub.className = "cmd-item-sub";
-            sub.textContent = item.sub;
-            btn.append(sub);
-          }
+          btn.textContent = item.title;
 
           btn.addEventListener("mouseenter", () => {
             activeIdx = idx;
@@ -332,6 +258,9 @@ const searchHref = url("search");
       }
     });
 
+    dialog
+      .querySelector("[data-cmd-close]")
+      ?.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", e => {
       if (e.target === dialog) dialog.close();
     });
@@ -369,39 +298,32 @@ const searchHref = url("search");
 
 <style is:global>
   .cmd-dialog {
-    width: min(640px, calc(100vw - 2rem));
+    width: min(580px, calc(100vw - 2rem));
     max-width: none;
-    margin: min(14vh, 7.5rem) auto auto;
+    margin: min(14vh, 7rem) auto auto;
     padding: 0;
     border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--paper-solid) 94%, transparent);
+    border-radius: 6px;
+    background: var(--paper-solid);
     color: var(--ink);
-    box-shadow:
-      0 28px 90px -20px rgba(0, 0, 0, 0.78),
-      0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
-    backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow: var(--shadow);
     overflow: hidden;
   }
   .cmd-dialog::backdrop {
-    background: rgba(3, 4, 14, 0.72);
-    backdrop-filter: blur(4px);
+    background: rgba(8, 10, 14, 0.65);
+    backdrop-filter: blur(3px);
   }
   .cmd-panel {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    max-height: min(72vh, 560px);
+    max-height: min(70vh, 520px);
   }
   .cmd-head {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.9rem 1.15rem;
+    padding: 0.85rem 1.1rem;
     border-bottom: 1px solid var(--line);
-  }
-  .cmd-prefix {
-    font-size: 0.72rem;
-    color: var(--accent);
-    flex: none;
   }
   .cmd-input {
     flex: 1;
@@ -409,83 +331,65 @@ const searchHref = url("search");
     background: transparent;
     border: 0;
     color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     outline: none;
   }
   .cmd-input::placeholder {
     color: var(--ink-faint);
   }
-  .cmd-kbd {
-    font-size: 0.62rem;
+  .cmd-close {
+    font-size: 0.76rem;
     color: var(--ink-dim);
     border: 1px solid var(--line);
-    padding: 0.15em 0.48em;
-    flex: none;
+    border-radius: 4px;
+    padding: 0.22rem 0.6rem;
+    background: transparent;
+  }
+  .cmd-close:hover {
+    color: var(--ink);
+    border-color: var(--accent);
   }
   .cmd-body {
     overflow-y: auto;
-    padding: 0.5rem 0.6rem 0.75rem;
+    padding: 0.45rem 0.55rem 0.7rem;
   }
   .cmd-group {
-    font-size: 0.64rem;
-    color: var(--accent);
-    letter-spacing: 0.22em;
-    padding: 0.75rem 0.65rem 0.35rem;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    padding: 0.65rem 0.65rem 0.25rem;
   }
   .cmd-item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.14rem;
+    display: block;
     width: 100%;
-    padding: 0.62rem 0.75rem;
+    padding: 0.58rem 0.75rem;
     text-align: left;
-    border: 1px solid transparent;
+    border: 0;
+    border-radius: 4px;
     background: transparent;
     color: var(--ink);
-    transition:
-      background 0.18s,
-      border-color 0.18s;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    transition: background 0.15s;
   }
   .cmd-item.is-active,
   .cmd-item:hover {
-    background: color-mix(in srgb, var(--accent) 13%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-  }
-  .cmd-item-title {
-    font-size: 0.96rem;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .cmd-item-sub {
-    font-size: 0.76rem;
-    color: var(--ink-dim);
-    line-height: 1.45;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
   }
   .cmd-empty {
     padding: 2rem 1rem;
     text-align: center;
     color: var(--ink-dim);
-    font-size: 0.8rem;
+    font-size: 0.86rem;
   }
   .cmd-foot {
     display: flex;
-    align-items: center;
-    gap: 1.1rem;
+    justify-content: flex-end;
     padding: 0.65rem 1.1rem;
     border-top: 1px solid var(--line);
-    font-size: 0.66rem;
-    color: var(--ink-faint);
-    background: color-mix(in srgb, var(--paper) 60%, transparent);
+    font-size: 0.8rem;
   }
   .cmd-fullsearch {
-    margin-left: auto;
     color: var(--accent);
-    transition: opacity 0.2s;
-  }
-  .cmd-fullsearch:hover {
-    opacity: 0.8;
   }
 </style>

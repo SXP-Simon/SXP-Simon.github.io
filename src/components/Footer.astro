@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Socials from "./Socials.astro";
-import { STATION_META, WHISPERS } from "@/data/subahibi";
+import { STATION_META } from "@/data/subahibi";
 import config from "@/config";
 
 type Props = {
@@ -13,172 +13,64 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 const url = (path: string) => getRelativeLocaleUrl(locale, path);
 const year = new Date().getFullYear();
-const marqueeItems = WHISPERS.slice(0, 8);
 ---
 
 <footer
   class:list={["station-footer", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
-  <div class="marquee reverse" aria-hidden="true" style="--dur:54s">
-    <div class="marquee-track">
-      {[...marqueeItems, ...marqueeItems].map(text => <span>{text}</span>)}
-    </div>
-  </div>
-
   <div class="footer-inner container-wide">
-    <div class="footer-top">
-      <figure class="motto">
-        <p class="motto-title mincho glitch" data-text={STATION_META.motto}>
-          {STATION_META.motto}
-        </p>
-        <blockquote>
-          因为人活着这件事，就拥有着连其本身都能包含的深邃。<br />
-          那就是美妙的旋律和美妙的话语。
-        </blockquote>
-        <figcaption class="dot">
-          ── 素晴らしき日々 ～不連続存在～ · {STATION_META.brand}
-        </figcaption>
-      </figure>
+    <span class="copyright">© {year} {STATION_META.brand}</span>
 
-      <div class="footer-side">
-        <nav class="footer-nav dot" aria-label="页脚导航">
-          <a href={url("posts")}>文章</a>
-          <a href={url("chapters")}>章节</a>
-          <a href={url("broadcast")}>夜間放送</a>
-          <a href={url("gallery")}>欠片画廊</a>
-          <a href={url("tags")}>标签</a>
-          <a href={url("search")}>检索</a>
-          <a href={url("rss.xml")}>RSS</a>
-        </nav>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href={url("posts")}>文章</a>
+      <a href={url("chapters")}>章节</a>
+      <a href={url("broadcast")}>放送</a>
+      <a href={url("gallery")}>画廊</a>
+      <a href={url("tags")}>标签</a>
+      <a href={url("search")}>搜索</a>
+      <a href={url("rss.xml")}>RSS</a>
+    </nav>
 
-        <div class="footer-links">
-          <Socials />
-          <button
-            type="button"
-            class="egg-hint dot"
-            data-open-cmd
-            title="打开电波指令面板 (Ctrl+K)"
-          >
-            ⌘K 指令 / 彩蛋: sora · alice · kofuku · 0720
-          </button>
-        </div>
-      </div>
+    <div class="footer-socials">
+      <Socials />
     </div>
-
-    <p class="colophon dot">
-      <span>© {year} {STATION_META.brand}</span>
-      <span class="sep" aria-hidden="true">✦</span>
-      <span>{STATION_META.channel}</span>
-      <span class="sep" aria-hidden="true">✦</span>
-      <span>Built with Astro</span>
-    </p>
   </div>
 </footer>
 
 <style>
   .station-footer {
     width: 100%;
+    border-top: 1px solid var(--line);
     color: var(--ink-dim);
-    margin-top: clamp(3rem, 7vw, 5.5rem);
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
   }
   .footer-inner {
-    padding-block: clamp(2.6rem, 5vw, 3.8rem) 2.2rem;
-  }
-  .footer-top {
     display: flex;
     flex-wrap: wrap;
-    gap: 2rem 3rem;
+    align-items: center;
     justify-content: space-between;
-    align-items: end;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--line);
+    gap: 1rem 2rem;
+    padding-block: 1.75rem;
+    font-size: 0.84rem;
   }
-  .motto {
-    max-width: 34rem;
-    margin: 0;
-  }
-  .motto-title {
-    margin: 0 0 0.7rem;
-    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
-    font-weight: 800;
-    color: var(--ink);
-    letter-spacing: 0.12em;
-  }
-  .motto blockquote {
-    margin: 0;
-    font: 400 0.92rem/1.95 var(--font-body);
-    color: var(--ink-dim);
-    letter-spacing: 0.04em;
-  }
-  .motto figcaption {
-    margin-top: 0.7rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.18em;
-    color: var(--accent);
-  }
-  .footer-side {
-    display: grid;
-    gap: 1.1rem;
-    justify-items: end;
+  .copyright {
+    color: var(--ink-faint);
   }
   .footer-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem 1.25rem;
-    font-size: 0.74rem;
-    letter-spacing: 0.16em;
+    gap: 0.5rem 1.35rem;
   }
   .footer-nav a {
     color: var(--ink-dim);
-    transition: color 0.25s;
+    transition: color 0.2s;
   }
   .footer-nav a:hover {
     color: var(--accent);
   }
-  .footer-links {
+  .footer-socials {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem 1.2rem;
     align-items: center;
-    justify-content: flex-end;
-  }
-  .egg-hint {
-    font-size: 0.64rem;
-    letter-spacing: 0.12em;
-    color: var(--ink-faint);
-    border: 1px dashed var(--line);
-    padding: 0.32rem 0.68rem;
-    background: transparent;
-    transition:
-      border-color 0.25s,
-      color 0.25s;
-  }
-  .egg-hint:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .colophon {
-    margin: 1.35rem 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 0.9rem;
-    font-size: 0.64rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-  .colophon .sep {
-    color: var(--accent);
-  }
-
-  @media (max-width: 760px) {
-    .footer-side {
-      justify-items: start;
-    }
-    .footer-links {
-      justify-content: flex-start;
-    }
   }
 </style>
