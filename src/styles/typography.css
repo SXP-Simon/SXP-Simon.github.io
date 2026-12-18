@@ -1,12 +1,18 @@
 @plugin "@tailwindcss/typography";
 
 @layer base {
-  /* ===== Override default Tailwind Typography styles ===== */
+  /* ===== Literary + Technical Prose Styles ===== */
   .app-prose {
     @apply prose;
-    line-height: 1.92;
+    line-height: 2.02;
+    letter-spacing: 0.02em;
 
-    :is(h1,h2,h3,h4) { font-family: var(--station-serif); line-height: 1.48; }
+    :is(h1, h2, h3, h4) {
+      font-family: var(--font-mincho);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.48;
+    }
 
     h1,
     h2,
@@ -16,9 +22,11 @@
       @apply text-foreground mb-3;
     }
 
-    h3 { font-style: normal; }
+    h3 {
+      font-style: normal;
+    }
 
-    /* Section marks: a turned square for h2, a short rule for h3. */
+    /* Section marks: glowing rotated diamond for h2, hairline rule for h3 */
     h2 {
       position: relative;
       margin-top: 2.6em;
@@ -29,10 +37,10 @@
       position: absolute;
       left: 0.1em;
       top: 0.74em;
-      width: 0.42em;
-      height: 0.42em;
-      border: 1.5px solid var(--accent);
-      background: color-mix(in srgb, var(--accent) 28%, transparent);
+      width: 0.45em;
+      height: 0.45em;
+      background: var(--accent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
       transform: translateY(-50%) rotate(45deg);
     }
     h3 {
@@ -50,12 +58,16 @@
     }
 
     strong {
-      font-weight: 650;
+      font-weight: 700;
       background: linear-gradient(
-        transparent 64%,
-        color-mix(in srgb, var(--accent) 22%, transparent) 64%
+        transparent 62%,
+        color-mix(in srgb, var(--accent) 32%, transparent) 62%
       );
-      padding-inline: 0.06em;
+      padding-inline: 0.08em;
+    }
+
+    em {
+      font-style: italic;
     }
 
     a:not(:has(img)) {
@@ -79,10 +91,12 @@
     }
 
     :not(pre) > code {
-      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
-      padding: 0.12em 0.4em;
+      font-family: var(--font-dot);
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 0.12em 0.45em;
       font-size: 0.86em;
-      border-radius: 3px;
+      border-radius: 2px;
     }
 
     p,
@@ -117,15 +131,15 @@
     hr::after {
       content: "✦  ✦  ✦";
       color: var(--accent);
-      font-size: 0.78rem;
-      letter-spacing: 0.4em;
-      opacity: 0.85;
+      font-size: 0.8rem;
+      letter-spacing: 0.45em;
+      opacity: 0.9;
     }
 
     img {
       @apply border-border mx-auto border;
       border-radius: 2px;
-      box-shadow: 0 22px 44px -30px rgb(20 12 10 / 0.55);
+      box-shadow: var(--shadow);
     }
 
     img[role="button"] {
@@ -156,7 +170,7 @@
       }
 
       th {
-        @apply font-semibold bg-foreground/5 py-2.5;
+        @apply bg-foreground/5 py-2.5 font-semibold;
         white-space: nowrap;
       }
 
@@ -187,16 +201,17 @@
     blockquote {
       @apply wrap-break-word after:content-none [&_p]:before:content-none [&_p]:after:content-none;
       position: relative;
-      margin-block: 2em;
-      padding: 1.1em 1.4em 1.1em 2.6em;
-      border-inline-start: 2px solid var(--accent);
+      margin-block: 2.2em;
+      padding: 1.2em 1.5em 1.2em 2.6em;
+      border-inline-start: 2px solid var(--red);
       background: linear-gradient(
         90deg,
-        color-mix(in srgb, var(--accent) 9%, transparent),
+        color-mix(in srgb, var(--red) 11%, transparent),
         transparent 85%
       );
+      font-family: var(--font-mincho);
       font-style: normal;
-      color: color-mix(in srgb, var(--foreground) 86%, transparent);
+      color: color-mix(in srgb, var(--foreground) 90%, transparent);
 
       p {
         margin-block: 0.4em;
@@ -205,11 +220,19 @@
     blockquote::before {
       content: "「";
       position: absolute;
-      left: 0.5em;
-      top: 0.2em;
-      font: 400 2.6em/1 var(--station-serif);
-      color: var(--accent);
-      opacity: 0.75;
+      left: 0.45em;
+      top: 0.25em;
+      font: 400 2.3em/1 var(--font-mincho);
+      color: var(--red);
+      opacity: 0.72;
+    }
+
+    .denpa {
+      font-family: var(--font-dot);
+      color: var(--cyan);
+      letter-spacing: 0.2em;
+      text-align: center;
+      text-shadow: 0 0 10px var(--cyan);
     }
 
     details:not(.callout) {
@@ -236,14 +259,13 @@
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
     @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+    border-radius: 2px;
   }
 
   html[data-theme="dark"] .astro-code {
     @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
   }
 
-  /* Styles for Shiki transformers */
-  /* https://shiki.style/packages/transformers */
   .astro-code {
     .line.diff.add {
       @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
@@ -261,7 +283,7 @@
 
   /* ===== Mermaid Diagrams Styling & Dark Mode Contrast ===== */
   .mermaid-diagram {
-    @apply my-6 p-5 rounded-2xl border border-border bg-muted/30 dark:bg-muted/20 cursor-zoom-in relative select-none transition-all hover:border-accent/40 shadow-xs overflow-x-auto;
+    @apply border-border bg-muted/40 dark:bg-muted/30 hover:border-accent/50 relative my-6 cursor-zoom-in overflow-x-auto rounded-sm border p-5 shadow-xs backdrop-blur-sm transition-all select-none;
 
     svg {
       min-width: min(100%, 580px);
@@ -276,8 +298,8 @@
     .node polygon,
     .node circle,
     .node path {
-      fill: #1e293b !important;
-      stroke: #475569 !important;
+      fill: #12163b !important;
+      stroke: #6172c7 !important;
     }
 
     .node text,
@@ -289,27 +311,26 @@
     .actor text,
     .messageText,
     .labelText {
-      fill: #f8fafc !important;
-      color: #f8fafc !important;
+      fill: #ecebf7 !important;
+      color: #ecebf7 !important;
     }
 
     .flowchart-link,
     .messageLine0,
     .messageLine1 {
-      stroke: #94a3b8 !important;
+      stroke: #9aa8ff !important;
     }
 
     .marker,
     #crosshead path {
-      fill: #94a3b8 !important;
-      stroke: #94a3b8 !important;
+      fill: #9aa8ff !important;
+      stroke: #9aa8ff !important;
     }
 
     .edgeLabel rect,
     .edgeLabel polygon {
-      fill: #0f172a !important;
+      fill: #0b0e28 !important;
       opacity: 0.95;
     }
   }
 }
-

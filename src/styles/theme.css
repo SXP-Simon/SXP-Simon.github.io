@@ -6,39 +6,95 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app: var(--station-sans);
+  --font-app: var(--font-body);
 }
 
 :root {
+  --font-mincho:
+    "Shippori Mincho B1", "Noto Serif SC", "Songti SC", "Source Han Serif SC",
+    "SimSun", serif;
+  --font-body:
+    "Noto Serif SC", "Shippori Mincho B1", "Songti SC", "PingFang SC", serif;
+  --font-dot:
+    "DotGothic16", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono",
+    monospace;
+  --font-en: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  /* Compatibility aliases for existing blog components */
   --station-sans:
     system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei",
     sans-serif;
-  --station-serif:
-    "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun",
-    Georgia, serif;
-  --station-mono:
-    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --station-serif: var(--font-mincho);
+  --station-mono: var(--font-dot);
+  --station-display: var(--font-mincho);
+
+  --red: #e0414f;
+  --sunflower: #f4c34d;
+  --cyan: #6ee7ff;
+  --magenta: #ff3d81;
+
+  --radius: 2px;
+  --max: 1180px;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
+/* 銀河 (Night / Dark) — default Subahibi nocturnal atmosphere */
 :root,
-[data-theme="light"] {
-  color-scheme: light;
-  --background: #f6f1e8;
-  --foreground: #302d2a;
-  --accent: #804b37;
-  --accent-foreground: #fff8f3;
-  --muted: #eae2d6;
-  --muted-foreground: #685e54;
-  --border: #d9cdbf;
-}
-
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #201f22;
-  --foreground: #f1e9df;
-  --accent: #ecc1a6;
-  --accent-foreground: #32202c;
-  --muted: #353033;
-  --muted-foreground: #c2b3a5;
-  --border: #4b4341;
+
+  --bg: #06071a;
+  --bg-2: #0f1240;
+  --ink: #ecebf7;
+  --ink-dim: #b4b3d4;
+  --ink-faint: #75749c;
+  --paper: rgba(14, 16, 48, 0.68);
+  --paper-solid: #0e1030;
+  --line: rgba(170, 180, 255, 0.17);
+  --glow: rgba(140, 160, 255, 0.45);
+  --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.82);
+  --sky:
+    radial-gradient(120% 80% at 70% -10%, #2a2f86 0%, transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, #3a1a4a 0%, transparent 60%),
+    linear-gradient(180deg, #05061a 0%, #0a0c2c 55%, #120d2c 100%);
+
+  --background: #06071a;
+  --foreground: #ecebf7;
+  --accent: #f4c34d;
+  --accent-foreground: #0b0b1e;
+  --muted: rgba(22, 26, 68, 0.76);
+  --muted-foreground: #a8a7ca;
+  --border: rgba(170, 180, 255, 0.17);
+}
+
+/* 空 (Day / Light) — translucent summer sky atmosphere */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #d8ecf8;
+  --bg-2: #fffaf0;
+  --ink: #1b2140;
+  --ink-dim: #464f72;
+  --ink-faint: #7b83a4;
+  --paper: rgba(255, 255, 255, 0.78);
+  --paper-solid: #fbfdff;
+  --line: rgba(27, 33, 64, 0.14);
+  --glow: rgba(255, 255, 255, 0.92);
+  --shadow: 0 20px 50px -25px rgba(30, 60, 110, 0.42);
+  --sky:
+    radial-gradient(80% 60% at 85% 0%, #ffffff 0%, transparent 60%),
+    linear-gradient(180deg, #78b9ea 0%, #b4daf5 35%, #eaf5fc 72%, #fff5e6 100%);
+
+  --red: #c8323c;
+  --cyan: #167ec2;
+  --magenta: #d42668;
+  --sunflower: #e5a920;
+
+  --background: #eaf4fc;
+  --foreground: #1b2140;
+  --accent: #b87414;
+  --accent-foreground: #fffdf8;
+  --muted: rgba(255, 255, 255, 0.72);
+  --muted-foreground: #4c5578;
+  --border: rgba(27, 33, 64, 0.15);
 }
