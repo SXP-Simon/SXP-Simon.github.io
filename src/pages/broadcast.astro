@@ -18,8 +18,8 @@ const music = [audioSrc.cdn, audioSrc.local];
 ---
 
 <Layout
-  title={`夜間放送 · 五幕叙事 | ${config.site.title}`}
-  description="Helian 的夜間放送。由《素晴日》相关的图像与文字编排而成的五幕互动视觉叙事剧场。"
+  title={`五幕放送 | ${config.site.title}`}
+  description="五幕互动视觉叙事剧场。"
   forcedTheme="dark"
   hideAudioDock
 >
@@ -54,7 +54,7 @@ const music = [audioSrc.cdn, audioSrc.local];
             type="button"
             aria-pressed="false"
             aria-label="播放背景音乐"
-            title="播放背景音乐 · 松本文紀《夜の向日葵》"
+            title={`播放背景音乐 · ${STATION_META.bgmTitle}`}
           >
             <Icon name="lucide:volume-x" size={18} class="audio-off" />
             <Icon name="lucide:volume-2" size={18} class="audio-on" />
@@ -134,14 +134,9 @@ const music = [audioSrc.cdn, audioSrc.local];
         aria-labelledby="scene-index-title"
       >
         <div class="shelf-heading">
-          <div class="shelf-title">
-            <p class="shelf-kicker" aria-hidden="true">
-              Scene Index · {String(scenes.length).padStart(2, "0")} Acts
-            </p>
-            <h2 id="scene-index-title">场景索引</h2>
-          </div>
+          <h2 id="scene-index-title">五幕场景</h2>
           <a class="journal-index" href={url("chapters")}>
-            前往章节手记 <Icon name="lucide:arrow-up-right" size={14} />
+            查看章节 <Icon name="lucide:arrow-up-right" size={14} />
           </a>
         </div>
         <div class="scene-cards">
@@ -156,10 +151,6 @@ const music = [audioSrc.cdn, audioSrc.local];
               >
                 <span class="card-art">
                   <DreamLandscape frame={scene.cover} small />
-                  <span class="card-no" aria-hidden="true">
-                    第{["一", "二", "三", "四", "五"][i]}幕
-                    <b>{String(i + 1).padStart(2, "0")}</b>
-                  </span>
                 </span>
                 <span class="card-legend">
                   <>
@@ -177,12 +168,7 @@ const music = [audioSrc.cdn, audioSrc.local];
     </main>
 
     <footer class="station-shell signoff">
-      <span>© {new Date().getFullYear()} Helian</span>
-      <p class="signoff-motto">
-        那就是美妙的旋律和美妙的话语。<small
-          >── 夜間放送 · 不連続存在の記録</small
-        >
-      </p>
+      <span>© {new Date().getFullYear()} {STATION_META.brand}</span>
       <a href={url("")}
         >返回首页 <Icon name="lucide:arrow-up-right" size={13} /></a
       >

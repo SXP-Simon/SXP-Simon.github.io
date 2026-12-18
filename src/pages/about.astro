@@ -29,79 +29,25 @@ const { Content } = await render(about);
   <Header transparent />
 
   <main id="main-content" tabindex="-1">
-    <PageHero
-      frame="sunflower-roof"
-      eyebrow="About · Observer"
-      title={about.data.title}
-      sub="Full-stack & Agent Harness Explorer · Subahibi Enthusiast"
-      compact
-    />
+    <PageHero frame="sunflower-roof" title={about.data.title} compact />
 
     <section class="section-block about-wrap">
       <div class="container-wide about-grid">
-        <aside class="dossier-card reveal">
-          <div class="dossier-head">
-            <img
-              src={avatar.src}
-              width="76"
-              height="76"
-              alt="Helian"
-              class="dossier-avatar"
-            />
-            <div>
-              <p class="dot dossier-kicker">{STATION_META.channel}</p>
-              <h2 class="mincho dossier-name">{STATION_META.brand}</h2>
-              <p class="en dossier-sub">“{STATION_META.motto}”</p>
-            </div>
-          </div>
-
-          <dl class="dossier-specs dot">
-            <div>
-              <dt>STATUS</dt>
-              <dd>ONLINE · 信号良好 ▂▃▅▆█</dd>
-            </div>
-            <div>
-              <dt>FOCUS</dt>
-              <dd>TypeScript · Python · Agent Harness</dd>
-            </div>
-            <div>
-              <dt>FREQ</dt>
-              <dd>{STATION_META.coordinates}</dd>
-            </div>
-            <div>
-              <dt>BGM</dt>
-              <dd>{STATION_META.bgmComposer}《{STATION_META.bgmTitle}》</dd>
-            </div>
-          </dl>
-
-          <div class="dossier-socials">
+        <aside class="profile-card">
+          <img
+            src={avatar.src}
+            width="76"
+            height="76"
+            alt={STATION_META.brand}
+            class="profile-avatar"
+          />
+          <h2 class="mincho profile-name">{STATION_META.brand}</h2>
+          <div class="profile-socials">
             <Socials />
-          </div>
-
-          <div class="egg-manual">
-            <p class="eyebrow">Signal Manual · 电波彩蛋</p>
-            <p class="egg-desc">
-              在任意页面直接键入以下暗号，或点击下方按钮立即触发：
-            </p>
-            <div class="egg-buttons dot">
-              <button type="button" data-trigger-egg="kofuku">
-                kofuku · 向日葵花瓣雨
-              </button>
-              <button type="button" data-trigger-egg="sora">
-                sora · 空に落ちていく
-              </button>
-              <button type="button" data-trigger-egg="alice">
-                alice · 兔子洞漩涡
-              </button>
-              <button type="button" data-trigger-egg="0720">
-                0720 · 不連続存在
-              </button>
-              <button type="button" data-open-cmd> ⌘K · 打开指令面板 </button>
-            </div>
           </div>
         </aside>
 
-        <article class="about-body app-prose reveal max-w-none" style="--d:.1s">
+        <article class="about-body app-prose max-w-none">
           <Content />
         </article>
       </div>
@@ -111,145 +57,57 @@ const { Content } = await render(about);
   <Footer noMarginTop />
 </Layout>
 
-<script>
-  function bindEggTriggers() {
-    document
-      .querySelectorAll<HTMLButtonElement>("[data-trigger-egg]")
-      .forEach(btn => {
-        if (btn.dataset.bound === "1") return;
-        btn.dataset.bound = "1";
-        btn.addEventListener("click", () => {
-          document.dispatchEvent(
-            new CustomEvent("subahibi:egg", {
-              detail: btn.dataset.triggerEgg,
-            })
-          );
-        });
-      });
-  }
-  document.addEventListener("astro:page-load", bindEggTriggers);
-  bindEggTriggers();
-</script>
-
 <style>
   .about-wrap {
-    padding-top: clamp(2rem, 5vw, 3.6rem);
+    padding-top: clamp(2rem, 4.5vw, 3rem);
   }
   .about-grid {
     display: grid;
-    grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
-    gap: clamp(1.5rem, 3.5vw, 2.8rem);
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3.5vw, 2.5rem);
     align-items: start;
   }
-  .dossier-card {
+  .profile-card {
     position: sticky;
     top: 5.5rem;
     padding: 1.5rem;
     border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--paper);
-    backdrop-filter: blur(12px);
     display: grid;
-    gap: 1.3rem;
+    justify-items: center;
+    gap: 0.9rem;
+    text-align: center;
   }
-  .dossier-head {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-  .dossier-avatar {
-    width: 72px;
-    height: 72px;
+  .profile-avatar {
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
-    flex: none;
+    border: 1.5px solid var(--accent);
   }
-  .dossier-kicker {
+  .profile-name {
     margin: 0;
-    font-size: 0.62rem;
-    color: var(--accent);
-  }
-  .dossier-name {
-    margin: 0.15rem 0 0;
-    font-size: 1.3rem;
-    font-weight: 800;
+    font-size: 1.25rem;
+    font-weight: 700;
     color: var(--ink);
   }
-  .dossier-sub {
-    margin: 0.1rem 0 0;
-    font-size: 0.92rem;
-    color: var(--ink-dim);
-  }
-  .dossier-specs {
-    margin: 0;
-    display: grid;
-    gap: 0.65rem;
-    padding-block: 1rem;
-    border-block: 1px dashed var(--line);
-    font-size: 0.7rem;
-  }
-  .dossier-specs div {
-    display: grid;
-    gap: 0.12rem;
-  }
-  .dossier-specs dt {
-    color: var(--ink-faint);
-    font-size: 0.6rem;
-    letter-spacing: 0.22em;
-  }
-  .dossier-specs dd {
-    margin: 0;
-    color: var(--ink);
-  }
-  .dossier-socials {
+  .profile-socials {
     display: flex;
-    align-items: center;
+    justify-content: center;
   }
-  .egg-manual {
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: 0.65rem;
-  }
-  .egg-desc {
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--ink-dim);
-    line-height: 1.7;
-  }
-  .egg-buttons {
-    display: grid;
-    gap: 0.45rem;
-  }
-  .egg-buttons button {
-    text-align: left;
-    padding: 0.48rem 0.72rem;
-    font-size: 0.7rem;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--paper-solid) 65%, transparent);
-    color: var(--ink);
-    transition:
-      border-color 0.25s,
-      color 0.25s;
-  }
-  .egg-buttons button:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
   .about-body {
     padding: clamp(1.4rem, 3vw, 2.4rem);
     border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--paper) 78%, transparent);
-    backdrop-filter: blur(12px);
+    border-radius: var(--radius);
+    background: var(--paper);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 860px) {
     .about-grid {
       grid-template-columns: 1fr;
     }
-    .dossier-card {
+    .profile-card {
       position: static;
     }
   }

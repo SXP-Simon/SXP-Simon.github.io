@@ -16,31 +16,15 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
 
   <main
     id="main-content"
-    class="container-wide flex flex-1 items-center justify-center py-16"
+    class="container-wide flex flex-1 items-center justify-center py-20"
   >
     <div class="lost">
-      <span class="ghost en" aria-hidden="true">404</span>
-      <p class="eyebrow">Signal Lost · 不連続存在</p>
-      <h1 class="mincho">
-        <span class="glitch" data-text={t.notFound.message}
-          >{t.notFound.message}</span
-        >
-      </h1>
-      <p class="lost-line">
-        列车驶过了不存在的站台。<br />这一页，也许还在某个不連続的夜里。
-      </p>
-      <div class="lost-actions">
-        <a href={url("")} class="denpa-btn">
-          {t.notFound.goHome}
-          <span class="arrow">→</span>
-        </a>
-        <a href={url("posts")} class="denpa-btn ghost-btn">
-          浏览全部手记 <span class="arrow">→</span>
-        </a>
-        <button type="button" class="denpa-btn ghost-btn" data-open-cmd>
-          ⌘K 打开检索
-        </button>
-      </div>
+      <p class="code mono">404</p>
+      <h1 class="mincho">{t.notFound.message}</h1>
+      <a href={url("")} class="denpa-btn">
+        {t.notFound.goHome}
+        <span class="arrow">→</span>
+      </a>
     </div>
   </main>
 
@@ -49,49 +33,22 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
 
 <style>
   .lost {
-    position: relative;
-    isolation: isolate;
     text-align: center;
-    padding-block: 3.5rem;
     display: grid;
     justify-items: center;
-    gap: 0.9rem;
+    gap: 1.1rem;
   }
-  .ghost {
-    position: absolute;
-    top: 46%;
-    left: 50%;
-    z-index: -1;
-    transform: translate(-50%, -56%);
-    font-size: clamp(9rem, 26vw, 20rem);
+  .code {
+    margin: 0;
+    font-size: clamp(3.5rem, 10vw, 6rem);
     line-height: 1;
-    letter-spacing: 0.06em;
-    color: transparent;
-    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 34%, transparent);
-    user-select: none;
+    color: var(--accent);
+    opacity: 0.85;
   }
   h1 {
-    margin: 0;
-    font-weight: 800;
-    font-size: clamp(2.4rem, 7vw, 4.8rem);
-    line-height: 1.2;
+    margin: 0 0 0.6rem;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3.6vw, 2.4rem);
     color: var(--ink);
-  }
-  .lost-line {
-    margin: 0;
-    font: 400 0.98rem/2 var(--font-body);
-    color: var(--ink-dim);
-    letter-spacing: 0.06em;
-  }
-  .lost-actions {
-    margin-top: 1.2rem;
-    display: flex;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .ghost-btn {
-    --c: var(--line);
-    color: var(--ink-dim);
   }
 </style>

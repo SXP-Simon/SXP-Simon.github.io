@@ -5,7 +5,7 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import PageHero from "@/components/PageHero.astro";
 import SceneImage from "@/components/SceneImage.astro";
-import { CHAPTERS, fragmentsOf } from "@/data/subahibi";
+import { CHAPTERS } from "@/data/subahibi";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -13,68 +13,48 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
 ---
 
 <Layout
-  title={`五个章节 · Chapters | ${config.site.title}`}
+  title={`章节 | ${config.site.title}`}
   description="夜晚的向日葵、我只想拥抱她、文学少女与化学少女、西哈诺与银河铁道之夜。"
 >
   <Header transparent />
 
   <main id="main-content" tabindex="-1">
-    <PageHero
-      frame="dusk-roof"
-      eyebrow="Chapters"
-      title="五个章节"
-      sub="Five discontinuous existences"
-    />
+    <PageHero frame="dusk-roof" title="五个章节" compact />
 
     <section class="section-block">
       <div class="container-wide chapter-list">
         {
-          CHAPTERS.map((c, idx) => {
-            const count = fragmentsOf(c.slug).length;
-            return (
-              <article
-                class="chapter-card reveal"
-                style={`--c:${c.accent};--d:${idx * 0.08}s`}
+          CHAPTERS.map((c, idx) => (
+            <article
+              class="chapter-card reveal"
+              style={`--c:${c.accent};--d:${idx * 0.05}s`}
+            >
+              <a
+                href={url(`chapters/${c.slug}`)}
+                class="chapter-cover rgb-split"
               >
-                <a
-                  href={url(`chapters/${c.slug}`)}
-                  class="chapter-cover rgb-split"
-                >
-                  <SceneImage frame={c.cover} variant="mobile" decorative />
-                  <span class="chapter-no en">{c.no}</span>
-                </a>
-                <div class="chapter-body">
-                  <p class="dot chapter-meta">
-                    <span>CHAPTER {c.no}</span>
-                    <span>{count} FRAGMENTS</span>
-                  </p>
-                  <h2 class="mincho chapter-title">
-                    <a href={url(`chapters/${c.slug}`)}>
-                      <span class="glitch" data-text={c.title}>
-                        {c.title}
-                      </span>
-                    </a>
-                  </h2>
-                  <p class="en chapter-en">
-                    {c.jp} · {c.en}
-                  </p>
-                  <p class="chapter-lead mincho">{c.lead}</p>
-                  <p class="chapter-desc">{c.body[1]}</p>
-                  <div class="chapter-actions">
-                    <a class="denpa-btn" href={url(`chapters/${c.slug}`)}>
-                      阅读本章 <span class="arrow">→</span>
-                    </a>
-                    <a
-                      class="denpa-btn ghost-btn"
-                      href={`${url("broadcast")}?scene=${c.sceneIndex}`}
-                    >
-                      进入夜間放送 <span class="arrow">→</span>
-                    </a>
-                  </div>
+                <SceneImage frame={c.cover} variant="mobile" decorative />
+              </a>
+              <div class="chapter-body">
+                <h2 class="mincho chapter-title">
+                  <a href={url(`chapters/${c.slug}`)}>{c.title}</a>
+                </h2>
+                <p class="chapter-lead">{c.lead}</p>
+                <p class="chapter-desc">{c.body[1]}</p>
+                <div class="chapter-actions">
+                  <a class="denpa-btn" href={url(`chapters/${c.slug}`)}>
+                    阅读章节 <span class="arrow">→</span>
+                  </a>
+                  <a
+                    class="chapter-link"
+                    href={`${url("broadcast")}?scene=${c.sceneIndex}`}
+                  >
+                    进入放送 →
+                  </a>
                 </div>
-              </article>
-            );
-          })
+              </div>
+            </article>
+          ))
         }
       </div>
     </section>
@@ -86,34 +66,23 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
 <style>
   .chapter-list {
     display: grid;
-    gap: 1.8rem;
+    gap: 1.5rem;
   }
   .chapter-card {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--paper);
-    backdrop-filter: blur(12px);
-    position: relative;
-    transition:
-      border-color 0.35s,
-      box-shadow 0.45s;
-  }
-  .chapter-card::before {
-    content: "";
-    position: absolute;
-    inset: -1px auto -1px -1px;
-    width: 3px;
-    background: var(--c);
-    box-shadow: 0 0 14px var(--c);
+    overflow: hidden;
+    transition: border-color 0.25s;
   }
   .chapter-card:hover {
     border-color: color-mix(in srgb, var(--c) 55%, transparent);
-    box-shadow: var(--shadow);
   }
   .chapter-cover {
     position: relative;
-    min-height: 260px;
+    min-height: 240px;
     display: block;
   }
   .chapter-cover :global(img) {
@@ -123,67 +92,48 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
     height: 100%;
     object-fit: cover;
   }
-  .chapter-no {
-    position: absolute;
-    top: 1rem;
-    left: 1.15rem;
-    font-size: 2.3rem;
-    line-height: 1;
-    color: var(--c);
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
-    z-index: 2;
-  }
   .chapter-body {
-    padding: clamp(1.4rem, 3vw, 2.2rem);
+    padding: clamp(1.35rem, 3vw, 2rem);
     display: grid;
-    gap: 0.55rem;
+    gap: 0.6rem;
     align-content: center;
   }
-  .chapter-meta {
-    margin: 0;
-    font-size: 0.66rem;
-    color: var(--c);
-    display: flex;
-    justify-content: space-between;
-  }
   .chapter-title {
-    margin: 0.1rem 0 0;
-    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-  .chapter-en {
     margin: 0;
-    color: var(--ink-dim);
-    font-size: 1rem;
+    font-size: clamp(1.38rem, 2.4vw, 1.85rem);
+    font-weight: 700;
+  }
+  .chapter-title a:hover {
+    color: var(--c);
   }
   .chapter-lead {
-    margin: 0.35rem 0 0;
+    margin: 0;
     color: var(--ink);
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 0.98rem;
   }
   .chapter-desc {
     margin: 0;
     color: var(--ink-dim);
     font-size: 0.9rem;
-    line-height: 1.85;
+    line-height: 1.8;
   }
   .chapter-actions {
-    margin-top: 0.7rem;
+    margin-top: 0.6rem;
     display: flex;
-    gap: 0.75rem;
+    gap: 1.2rem;
+    align-items: center;
     flex-wrap: wrap;
   }
-  .chapter-actions .denpa-btn {
-    --c: var(--c);
-  }
-  .ghost-btn {
-    --c: var(--line);
+  .chapter-link {
+    font-size: 0.88rem;
     color: var(--ink-dim);
+    transition: color 0.2s;
+  }
+  .chapter-link:hover {
+    color: var(--accent);
   }
 
-  @media (max-width: 780px) {
+  @media (max-width: 760px) {
     .chapter-card {
       grid-template-columns: 1fr;
     }

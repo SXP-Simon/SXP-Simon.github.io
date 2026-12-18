@@ -23,45 +23,31 @@ const t = useTranslations(locale);
 const url = (path: string) => getRelativeLocaleUrl(locale, path);
 
 const pageTags = Array.from(new Set(page.data.flatMap(post => post.data.tags)));
-const startNumber = page.total - page.start;
 ---
 
 <Layout title={`${t.pages.postsTitle} | ${config.site.title}`}>
   <Header transparent />
 
   <main id="main-content" tabindex="-1">
-    <PageHero
-      frame="reading-room"
-      eyebrow="Transmissions"
-      title={t.pages.postsTitle}
-      sub={`Diary & Engineering Notes — ${page.total} records`}
-      compact
-    />
+    <PageHero frame="reading-room" title={t.pages.postsTitle} compact />
 
     <section class="section-block posts-section" data-posts-filter>
       <div class="container-wide">
         <div class="toolbar">
-          <div
-            class="filter-pills"
-            role="toolbar"
-            aria-label="按标签筛选本页文章"
-          >
-            <button type="button" class="pill active dot" data-tag-filter="all">
+          <div class="filter-pills" role="toolbar" aria-label="按标签筛选">
+            <button type="button" class="pill active" data-tag-filter="all">
               全部 <sup>{page.data.length}</sup>
             </button>
             {
               pageTags.map(tag => (
-                <button type="button" class="pill dot" data-tag-filter={tag}>
-                  #{tag}
+                <button type="button" class="pill" data-tag-filter={tag}>
+                  {tag}
                 </button>
               ))
             }
           </div>
 
-          <div class="toolbar-links dot">
-            <a href={url("tags")}>全部标签 →</a>
-            <button type="button" data-open-cmd>⌘K 检索</button>
-          </div>
+          <a class="section-more" href={url("tags")}>全部标签 →</a>
         </div>
 
         {
@@ -72,28 +58,24 @@ const startNumber = page.total - page.start;
                 data-filter-item
                 data-item-tags={page.data[0].data.tags.join(",")}
               >
-                <PostCard
-                  post={page.data[0]}
-                  index={startNumber}
-                  variant="row"
-                />
+                <PostCard post={page.data[0]} variant="row" />
               </div>
               <div class="posts-grid">
-                {page.data.slice(1).map((post, i) => (
+                {page.data.slice(1).map(post => (
                   <div
                     data-filter-item
                     data-item-tags={post.data.tags.join(",")}
                   >
-                    <PostCard post={post} index={startNumber - 1 - i} />
+                    <PostCard post={post} />
                   </div>
                 ))}
               </div>
             </>
           ) : (
             <div class="posts-grid">
-              {page.data.map((post, i) => (
+              {page.data.map(post => (
                 <div data-filter-item data-item-tags={post.data.tags.join(",")}>
-                  <PostCard post={post} index={startNumber - i} />
+                  <PostCard post={post} />
                 </div>
               ))}
             </div>
@@ -137,7 +119,7 @@ const startNumber = page.total - page.start;
 
 <style>
   .posts-section {
-    padding-top: clamp(2rem, 5vw, 3.6rem);
+    padding-top: clamp(2rem, 4.5vw, 3rem);
   }
   .toolbar {
     display: flex;
@@ -145,22 +127,23 @@ const startNumber = page.total - page.start;
     gap: 1rem 1.5rem;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1.2rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 1.1rem;
     border-bottom: 1px solid var(--line);
   }
   .filter-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
   .pill {
-    padding: 0.36em 0.85em;
+    padding: 0.34em 0.85em;
     border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--paper);
     color: var(--ink-dim);
-    font-size: 0.74rem;
-    transition: all 0.25s;
+    font-size: 0.82rem;
+    transition: all 0.2s;
   }
   .pill:hover {
     border-color: var(--accent);
@@ -172,27 +155,11 @@ const startNumber = page.total - page.start;
     color: var(--accent-foreground);
   }
   .pill sup {
-    font-size: 0.68em;
-    opacity: 0.75;
-  }
-  .toolbar-links {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 0.72rem;
-    color: var(--ink-dim);
-  }
-  .toolbar-links a:hover,
-  .toolbar-links button:hover {
-    color: var(--accent);
-  }
-  .toolbar-links button {
-    border: 1px solid var(--line);
-    padding: 0.3em 0.65em;
-    background: transparent;
+    font-size: 0.7em;
+    opacity: 0.72;
   }
   .featured-wrap {
-    margin-bottom: 1.4rem;
+    margin-bottom: 1.25rem;
   }
   .featured-wrap[hidden],
   .posts-grid > div[hidden] {
@@ -200,7 +167,7 @@ const startNumber = page.total - page.start;
   }
   .posts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.4rem;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
   }
 </style>

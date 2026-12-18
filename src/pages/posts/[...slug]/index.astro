@@ -118,15 +118,12 @@ const ogImage = ogImageUrl
     data-pagefind-body
   >
     <header class="article-heading">
-      <p class="eyebrow">
-        Entry · 手记{tags[0] && <span class="kicker-tag">/ {tags[0]}</span>}
-      </p>
-      <h1 class="article-title">
+      <h1 class="article-title mincho">
         {title}
       </h1>
 
       <div
-        class="article-meta text-muted-foreground mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+        class="article-meta text-muted-foreground mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
       >
         <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
         {
@@ -200,17 +197,6 @@ const ogImage = ogImageUrl
           |
         </span>
         <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-        <button
-          type="button"
-          class="reading-fx-pill dot"
-          data-fx-toggle
-          data-state="denpa"
-          aria-pressed="true"
-          title="切换电波氛围与纯净阅读模式"
-        >
-          <span class="fx-on">電波模式 · 点击切换纯净阅读</span>
-          <span class="fx-off">纯净阅读 · 点击恢复电波氛围</span>
-        </button>
       </div>
     </header>
 
@@ -260,89 +246,36 @@ const ogImage = ogImageUrl
 
 <style>
   .article-heading {
-    position: relative;
-    margin: 1.8rem 0;
-    padding: 0 0 1.9rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .article-heading::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: min(14rem, 45%);
-    height: 1px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-    transform-origin: left;
-    animation: station-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-  }
-  .article-heading::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -4px;
-    width: 7px;
-    height: 7px;
-    background: var(--accent);
-    transform: rotate(45deg);
-  }
-  .article-heading .eyebrow {
-    margin-bottom: 1rem;
-  }
-  .kicker-tag {
-    margin-left: 0.5rem;
-    letter-spacing: 0.12em;
-    text-transform: none;
-    color: var(--muted-foreground);
+    margin: 1.6rem 0 2rem;
+    padding: 0 0 1.4rem;
+    border-bottom: 1px solid var(--line);
   }
   .article-title {
-    max-width: 59rem;
-    font: 400 clamp(2.15rem, 4.2vw, 3.5rem)/1.38
-      var(--station-display, var(--station-serif));
+    max-width: 56rem;
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+    line-height: 1.35;
+    color: var(--ink);
     overflow-wrap: anywhere;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .article-heading::before {
-      animation: none;
-    }
-  }
   .article-meta {
-    font-size: 0.8rem;
+    font-size: 0.84rem;
   }
   .article-meta :global(time) {
-    font: 0.78rem/1.5 var(--station-mono);
+    font: 0.82rem/1.5 var(--font-mono);
   }
   #article {
-    font-size: clamp(1rem, 1.15vw, 1.08rem);
+    font-size: clamp(1rem, 1.08vw, 1.06rem);
   }
   #main-content {
     padding-bottom: 3.5rem;
   }
   .article-surface {
-    background: color-mix(in srgb, var(--paper) 78%, transparent);
-    border: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: clamp(1.2rem, 3vw, 2.4rem);
-  }
-  .reading-fx-pill {
-    margin-left: auto;
-    font-size: 0.68rem;
-    padding: 0.25rem 0.7rem;
-    border: 1px solid var(--line);
     background: var(--paper);
-    color: var(--ink-dim);
-    transition:
-      border-color 0.25s,
-      color 0.25s;
-  }
-  .reading-fx-pill:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .reading-fx-pill[data-state="denpa"] .fx-off,
-  .reading-fx-pill[data-state="calm"] .fx-on {
-    display: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 3vw, 2.4rem);
   }
 </style>
 
