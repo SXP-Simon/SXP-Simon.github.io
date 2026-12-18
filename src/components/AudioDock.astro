@@ -1,0 +1,220 @@
+---
+import { getMediaSources } from "@/data/frames";
+import { STATION_META } from "@/data/subahibi";
+
+const audioSrc = getMediaSources(STATION_META.bgmPath);
+---
+
+<aside
+  class="audio-dock"
+  aria-label="全局背景音乐播放器"
+  transition:persist="audio-dock"
+>
+  <button
+    type="button"
+    class="audio-pill"
+    data-bgm-toggle
+    aria-pressed="false"
+    title={`播放 / 暂停 · ${STATION_META.bgmComposer}《${STATION_META.bgmTitle}》`}
+  >
+    <span class="eq-bars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <span class="audio-meta">
+      <strong class="mincho">♪ {STATION_META.bgmTitle}</strong>
+      <small class="dot" data-bgm-status>STANDBY // CLICK TO TUNE</small>
+    </span>
+  </button>
+
+  <audio data-global-bgm preload="none" loop hidden>
+    <source src={audioSrc.cdn} type="audio/mpeg" />
+    <source src={audioSrc.local} type="audio/mpeg" />
+  </audio>
+</aside>
+
+<script>
+  const win = window as Window & { __globalBgmBound?: boolean };
+  const TARGET_VOL = 0.24;
+  const FADE_MS = 1000;
+
+  let playing = false;
+  let fadeRaf = 0;
+
+  function getAudio() {
+    return document.querySelector<HTMLAudioElement>("[data-global-bgm]");
+  }
+
+  function syncUI(on: boolean, errorMsg?: string) {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-bgm-toggle]")
+      .forEach(btn => {
+        btn.setAttribute("aria-pressed", String(on));
+      });
+    document.querySelectorAll<HTMLElement>("[data-bgm-status]").forEach(el => {
+      el.textContent =
+        errorMsg ?? (on ? "ON AIR // 夜の向日葵" : "STANDBY // CLICK TO TUNE");
+    });
+  }
+
+  function fadeTo(audio: HTMLAudioElement, target: number, done?: () => void) {
+    cancelAnimationFrame(fadeRaf);
+    const from = audio.volume;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / FADE_MS);
+      audio.volume = from + (target - from) * t;
+      if (t < 1) fadeRaf = requestAnimationFrame(tick);
+      else done?.();
+    };
+    fadeRaf = requestAnimationFrame(tick);
+  }
+
+  async function toggleBgm() {
+    const audio = getAudio();
+    if (!audio) return;
+    if (playing) {
+      playing = false;
+      syncUI(false);
+      fadeTo(audio, 0, () => {
+        if (!playing) audio.pause();
+      });
+      return;
+    }
+
+    playing = true;
+    syncUI(true);
+    audio.volume = 0;
+    try {
+      await audio.play();
+      if (playing) fadeTo(audio, TARGET_VOL);
+      else audio.pause();
+    } catch {
+      playing = false;
+      syncUI(false, "BLOCKED // CLICK AGAIN");
+    }
+  }
+
+  if (!win.__globalBgmBound) {
+    win.__globalBgmBound = true;
+    document.addEventListener("click", event => {
+      const btn = (event.target as Element | null)?.closest(
+        "[data-bgm-toggle]"
+      );
+      if (btn) void toggleBgm();
+    });
+    document.addEventListener("subahibi:toggle-bgm", () => void toggleBgm());
+    document.addEventListener("astro:page-load", () => {
+      syncUI(playing);
+    });
+  }
+</script>
+
+<style>
+  .audio-dock {
+    position: fixed;
+    right: clamp(0.85rem, 2.4vw, 1.5rem);
+    bottom: clamp(0.85rem, 2.4vw, 1.4rem);
+    z-index: 75;
+  }
+
+  .audio-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    padding: 0.5rem 0.95rem 0.5rem 0.82rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper-solid) 78%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      transform 0.28s var(--ease),
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  .audio-pill:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .audio-pill[aria-pressed="true"] {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 24px -8px color-mix(in srgb, var(--accent) 55%, transparent),
+      var(--shadow);
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 15px;
+    width: 17px;
+    flex: none;
+  }
+
+  .eq-bars i {
+    display: block;
+    flex: 1;
+    height: 4px;
+    background: var(--ink-dim);
+    transition:
+      height 0.2s ease,
+      background-color 0.3s ease;
+  }
+
+  .audio-pill[aria-pressed="true"] .eq-bars i {
+    background: var(--accent);
+    animation: eq-bounce 1.15s ease-in-out infinite;
+  }
+  .audio-pill[aria-pressed="true"] .eq-bars i:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+  .audio-pill[aria-pressed="true"] .eq-bars i:nth-child(3) {
+    animation-delay: 0.42s;
+  }
+  .audio-pill[aria-pressed="true"] .eq-bars i:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+
+  @keyframes eq-bounce {
+    0%,
+    100% {
+      height: 4px;
+    }
+    50% {
+      height: 15px;
+    }
+  }
+
+  .audio-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .audio-meta strong {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .audio-meta small {
+    font-size: 0.58rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.14em;
+  }
+
+  @media (max-width: 640px) {
+    .audio-meta small {
+      display: none;
+    }
+    .audio-pill {
+      padding: 0.48rem 0.78rem;
+    }
+  }
+</style>
