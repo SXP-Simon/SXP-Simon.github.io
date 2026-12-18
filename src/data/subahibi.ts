@@ -6,6 +6,7 @@ export type ChapterSlug =
 export interface Chapter {
   slug: ChapterSlug;
   sceneIndex: number;
+  no: string;
   title: string;
   accent: string;
   tint: string;
@@ -34,9 +35,10 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     slug: "sunflower-night",
     sceneIndex: 0,
+    no: "I",
     title: "夜晚的向日葵",
-    accent: "#e2b46d",
-    tint: "#1b1922",
+    accent: "#f4c34d",
+    tint: "#2b1d3f",
     lead: "没有太阳，有一点点星光，活着就足够了。",
     body: [
       "白天的向日葵追着太阳，夜里的向日葵在等什么？",
@@ -48,9 +50,10 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     slug: "embrace",
     sceneIndex: 4,
+    no: "II",
     title: "我只想拥抱她",
-    accent: "#d46a5a",
-    tint: "#201416",
+    accent: "#ff6a4d",
+    tint: "#2f1116",
     lead: "即便那只是刹那的世界，仍能感受到生的温暖。",
     body: [
       "有些故事从屋顶开始，在天空结束。",
@@ -62,9 +65,10 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     slug: "bungaku",
     sceneIndex: 3,
+    no: "III",
     title: "文学少女与化学少女",
-    accent: "#c8a974",
-    tint: "#1e1a14",
+    accent: "#e0be7c",
+    tint: "#281e10",
     lead: "文学不是为了胜利的学问，而是为了立于不败之地的学问。",
     body: [
       "两个少女，两种武器：一个用语言，一个用烧瓶。",
@@ -76,9 +80,10 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     slug: "cyrano",
     sceneIndex: 2,
+    no: "IV",
     title: "西哈诺",
-    accent: "#76b0d6",
-    tint: "#131b24",
+    accent: "#7cc4f2",
+    tint: "#0e2236",
     lead: "我有一样毫无皱纹毫无斑点的东西——冠上的羽毛。",
     body: [
       "替别人写了一辈子情书，直到最后也没有说出那是自己的心意。",
@@ -90,9 +95,10 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     slug: "galactic-railroad",
     sceneIndex: 1,
+    no: "V",
     title: "银河铁道之夜",
-    accent: "#8f9ed6",
-    tint: "#111420",
+    accent: "#9aa8ff",
+    tint: "#0c1033",
     lead: "我们所眼见的都是过去，而一切也都会过去。",
     body: [
       "夏夜祭典出发的夜行列车，窗外是连成一片的星座。",

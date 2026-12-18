@@ -109,7 +109,10 @@ const { items, filters = false } = Astro.props;
         img.src = btn.dataset.full!;
         img.alt = btn.dataset.caption ?? "";
         cap.textContent = btn.dataset.caption ?? "";
-        count.textContent = `${current + 1} / ${list.length}`;
+        count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+        dialog.classList.remove("swap");
+        void dialog.offsetWidth;
+        dialog.classList.add("swap");
       };
 
       const step = (d: number) => {
@@ -120,8 +123,8 @@ const { items, filters = false } = Astro.props;
 
       thumbs.forEach(t =>
         t.addEventListener("click", () => {
+          if (!dialog.open) dialog.showModal();
           show(t);
-          dialog.showModal();
         })
       );
       dialog
@@ -184,9 +187,10 @@ const { items, filters = false } = Astro.props;
     border-color: var(--c);
   }
   .filters button.active {
-    color: var(--accent-foreground);
+    color: #0b0b1e;
     background: var(--c);
     border-color: var(--c);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 48%, transparent);
   }
   sup {
     font-size: 0.7em;
@@ -272,6 +276,48 @@ const { items, filters = false } = Astro.props;
     max-width: 100%;
     max-height: calc(100vh - 9rem);
     object-fit: contain;
+    box-shadow: 0 0 70px rgba(108, 184, 212, 0.24);
+  }
+  .swap figure img {
+    animation: lb-in 0.52s steps(5) both;
+  }
+  .swap figure figcaption {
+    animation: lb-cap-in 0.35s 0.14s ease-out both;
+  }
+  @keyframes lb-in {
+    0% {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+      filter: hue-rotate(95deg) brightness(2) contrast(1.4);
+    }
+    40% {
+      opacity: 0.92;
+      clip-path: inset(12% 0 28% 0);
+      transform: translateX(-6px);
+      filter: hue-rotate(-40deg) brightness(1.4);
+    }
+    70% {
+      opacity: 1;
+      clip-path: inset(0 0 6% 0);
+      transform: translateX(4px);
+      filter: brightness(1.15);
+    }
+    100% {
+      opacity: 1;
+      clip-path: inset(0);
+      filter: none;
+      transform: none;
+    }
+  }
+  @keyframes lb-cap-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   figcaption {
     font-size: 0.96rem;
