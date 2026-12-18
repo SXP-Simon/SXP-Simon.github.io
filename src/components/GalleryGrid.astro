@@ -134,6 +134,9 @@ const chapterTitle = (slug: string) =>
       </button>
 
       <figure class="lb-figure">
+        <div class="lb-loader dot" aria-hidden="true">
+          <span></span>
+        </div>
         <div class="lb-frame">
           <img alt="" data-lb-img />
         </div>
@@ -187,41 +190,109 @@ const chapterTitle = (slug: string) =>
       );
       let current = 0;
       let touchStartX = 0;
+      let loadSeq = 0;
+      const prefetched = new Set<string>();
 
-      img.addEventListener("error", () => {
-        const local = img.dataset.localFallback;
-        if (local && img.getAttribute("src") !== local) {
-          img.src = local;
-          const localThumb = img.dataset.localThumb;
-          if (localThumb) {
-            ambient.style.backgroundImage = `url(${JSON.stringify(localThumb)})`;
+      const prefetchFull = (btn?: HTMLButtonElement) => {
+        const url = btn?.dataset.full;
+        if (!url || prefetched.has(url)) return;
+        prefetched.add(url);
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.src = url;
+      };
+
+      const loadArtwork = (
+        primaryUrl: string,
+        fallbackUrl: string,
+        onReady: (resolvedUrl: string, usedFallback: boolean) => void
+      ) => {
+        const loader = new Image();
+        loader.decoding = "async";
+        let settled = false;
+        let triedFallback = false;
+
+        const commit = (url: string, usedFallback: boolean) => {
+          if (settled) return;
+          settled = true;
+          if (typeof loader.decode === "function") {
+            loader.decode().then(
+              () => onReady(url, usedFallback),
+              () => onReady(url, usedFallback)
+            );
+          } else {
+            onReady(url, usedFallback);
           }
+        };
+
+        loader.onload = () =>
+          commit(triedFallback ? fallbackUrl : primaryUrl, triedFallback);
+        loader.onerror = () => {
+          if (!triedFallback && fallbackUrl && fallbackUrl !== primaryUrl) {
+            triedFallback = true;
+            loader.src = fallbackUrl;
+          } else {
+            commit(fallbackUrl || primaryUrl, triedFallback);
+          }
+        };
+
+        loader.src = primaryUrl;
+        if (loader.complete && loader.naturalWidth > 0) {
+          commit(primaryUrl, false);
         }
-      });
+      };
 
       const visible = () => thumbs.filter(t => !t.closest("li")!.hidden);
 
       const show = (btn: HTMLButtonElement) => {
         const list = visible();
         current = Math.max(0, list.indexOf(btn));
-        img.dataset.localFallback = btn.dataset.localFull ?? "";
-        img.dataset.localThumb = btn.dataset.localThumb ?? "";
-        img.src = btn.dataset.full!;
+        const seq = ++loadSeq;
+
+        // Purge previous bitmap immediately so stale image never flashes
+        dialog.classList.remove("swap", "is-ready");
+        dialog.classList.add("is-loading");
+        img.removeAttribute("src");
         img.alt = btn.dataset.caption ?? "";
+
         cap.textContent = btn.dataset.caption ?? "";
         count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
         const ch = btn.dataset.chapter ?? "";
         chapterEl.textContent = ch ? `· ${ch}` : "";
         chapterEl.hidden = !ch;
-        const bgUrl = btn.dataset.thumb || btn.dataset.full || "";
+
+        const thumbImg = btn.querySelector<HTMLImageElement>("img");
+        const readyThumb =
+          thumbImg && thumbImg.complete && thumbImg.naturalWidth > 0
+            ? thumbImg.currentSrc || thumbImg.src
+            : "";
+        const bgUrl = readyThumb || btn.dataset.thumb || btn.dataset.full || "";
         ambient.style.backgroundImage = bgUrl
           ? `url(${JSON.stringify(bgUrl)})`
           : "none";
         bar.style.transform = `scaleX(${(current + 1) / Math.max(1, list.length)})`;
 
-        dialog.classList.remove("swap");
-        void dialog.offsetWidth;
-        dialog.classList.add("swap");
+        loadArtwork(
+          btn.dataset.full!,
+          btn.dataset.localFull ?? "",
+          (resolvedUrl, usedFallback) => {
+            if (seq !== loadSeq || !dialog.open) return;
+            img.src = resolvedUrl;
+            if (usedFallback && btn.dataset.localThumb && !readyThumb) {
+              ambient.style.backgroundImage = `url(${JSON.stringify(btn.dataset.localThumb)})`;
+            }
+            dialog.classList.remove("is-loading");
+            dialog.classList.add("is-ready");
+            dialog.classList.remove("swap");
+            void dialog.offsetWidth;
+            dialog.classList.add("swap");
+
+            if (list.length > 1) {
+              prefetchFull(list[(current + 1) % list.length]);
+              prefetchFull(list[(current - 1 + list.length) % list.length]);
+            }
+          }
+        );
       };
 
       const step = (d: number) => {
@@ -234,17 +305,24 @@ const chapterTitle = (slug: string) =>
         if (dialog.open) dialog.close();
       };
 
-      thumbs.forEach(t =>
+      thumbs.forEach(t => {
+        t.addEventListener("pointerenter", () => prefetchFull(t), {
+          once: true,
+        });
+        t.addEventListener("focus", () => prefetchFull(t), { once: true });
         t.addEventListener("click", () => {
           if (!dialog.open) {
             dialog.showModal();
             document.documentElement.style.overflow = "hidden";
           }
           show(t);
-        })
-      );
+        });
+      });
 
       dialog.addEventListener("close", () => {
+        loadSeq++;
+        dialog.classList.remove("swap", "is-ready", "is-loading");
+        img.removeAttribute("src");
         document.documentElement.style.overflow = "";
       });
 
@@ -619,6 +697,7 @@ const chapterTitle = (slug: string) =>
   }
 
   .lb-figure {
+    position: relative;
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -630,6 +709,50 @@ const chapterTitle = (slug: string) =>
     min-height: 0;
   }
 
+  .lb-loader {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    pointer-events: none;
+  }
+  .lb-loader span {
+    display: block;
+    width: 10px;
+    height: 10px;
+    background: var(--sunflower);
+    box-shadow: 0 0 14px var(--sunflower);
+    transform: rotate(45deg);
+    animation: lb-pulse 0.9s ease-in-out infinite;
+  }
+  .lightbox.is-loading .lb-loader {
+    display: flex;
+    animation: lb-loader-in 0.2s 0.14s both;
+  }
+  @keyframes lb-loader-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes lb-pulse {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: rotate(45deg) scale(0.75);
+    }
+    50% {
+      opacity: 1;
+      transform: rotate(45deg) scale(1.1);
+    }
+  }
+
   .lb-frame {
     position: relative;
     padding: 6px;
@@ -639,6 +762,12 @@ const chapterTitle = (slug: string) =>
       0 28px 90px -24px rgba(0, 0, 0, 0.85),
       0 0 60px -18px rgba(108, 184, 212, 0.24);
     cursor: default;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .lightbox.is-ready .lb-frame {
+    opacity: 1;
+    visibility: visible;
   }
   .lb-frame img {
     display: block;
@@ -702,6 +831,12 @@ const chapterTitle = (slug: string) =>
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.82);
     text-align: center;
     text-wrap: balance;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .lightbox.is-ready .lb-caption {
+    opacity: 1;
+    visibility: visible;
   }
 
   .lb-progress {
