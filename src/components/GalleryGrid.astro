@@ -8,23 +8,41 @@ interface Props {
   filters?: boolean;
 }
 const { items, filters = false } = Astro.props;
+const chapterTitle = (slug: string) =>
+  CHAPTERS.find(c => c.slug === slug)?.title ?? "";
 ---
 
 <div class="gallery" data-gallery>
   {
     filters && (
-      <div class="filters" role="toolbar" aria-label="按章节筛选">
-        <button type="button" class="active" data-filter="all">
-          全部 <sup>{items.length}</sup>
+      <div class="filter-strip" role="toolbar" aria-label="按章节筛选">
+        <button type="button" class="tab active mincho" data-filter="all">
+          全部<sup class="dot">{items.length}</sup>
         </button>
         {CHAPTERS.map(c => (
-          <button type="button" data-filter={c.slug} style={`--c:${c.accent}`}>
-            {c.title}{" "}
-            <sup>{items.filter(i => i.chapters.includes(c.slug)).length}</sup>
+          <button
+            type="button"
+            class="tab"
+            data-filter={c.slug}
+            style={`--c:${c.accent}`}
+          >
+            <span class="slash" aria-hidden="true">
+              /
+            </span>
+            <span>{c.title}</span>
+            <sup class="dot">
+              {items.filter(i => i.chapters.includes(c.slug)).length}
+            </sup>
           </button>
         ))}
-        <button type="button" data-filter="none">
-          其他 <sup>{items.filter(i => i.chapters.length === 0).length}</sup>
+        <button type="button" class="tab" data-filter="none">
+          <span class="slash" aria-hidden="true">
+            /
+          </span>
+          <span>其他</span>
+          <sup class="dot">
+            {items.filter(i => i.chapters.length === 0).length}
+          </sup>
         </button>
       </div>
     )
@@ -34,6 +52,10 @@ const { items, filters = false } = Astro.props;
     {
       items.map((f, i) => {
         const art = frames[f.frame];
+        const chLabel = f.chapters
+          .map(chapterTitle)
+          .filter(Boolean)
+          .join(" · ");
         return (
           <li
             class="item reveal"
@@ -45,7 +67,10 @@ const { items, filters = false } = Astro.props;
               class="thumb rgb-split"
               data-full={art.full}
               data-local-full={art.local.full}
+              data-thumb={art.thumb}
+              data-local-thumb={art.local.thumb}
               data-caption={f.caption}
+              data-chapter={chLabel}
               data-index={i}
               aria-label={`查看大图：${f.caption}`}
             >
@@ -61,20 +86,84 @@ const { items, filters = false } = Astro.props;
   </ul>
 
   <dialog class="lightbox" data-lightbox aria-label="大图浏览">
-    <button type="button" class="lb-close" data-close aria-label="关闭">
-      关闭
-    </button>
-    <button type="button" class="lb-nav prev" data-prev aria-label="上一张">
-      ‹
-    </button>
-    <figure>
-      <img alt="" data-lb-img />
-      <figcaption class="mincho" data-lb-cap></figcaption>
-    </figure>
-    <button type="button" class="lb-nav next" data-next aria-label="下一张">
-      ›
-    </button>
-    <p class="lb-count mono" data-lb-count></p>
+    <div class="lb-ambient" data-lb-ambient aria-hidden="true"></div>
+    <div class="lb-veil" aria-hidden="true"></div>
+
+    <header class="lb-top">
+      <div class="lb-meta dot">
+        <span class="lb-count" data-lb-count>01 / 21</span>
+        <span class="lb-chapter" data-lb-chapter></span>
+      </div>
+      <button type="button" class="lb-close dot" data-close aria-label="关闭">
+        <span>关闭</span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="lb-stage" data-lb-stage>
+      <button
+        type="button"
+        class="lb-nav prev"
+        data-prev
+        aria-label="上一张"
+        title="上一张 (←)"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+      </button>
+
+      <figure class="lb-figure">
+        <div class="lb-frame">
+          <img alt="" data-lb-img />
+        </div>
+        <figcaption class="lb-caption">
+          <span class="mincho" data-lb-cap></span>
+        </figcaption>
+      </figure>
+
+      <button
+        type="button"
+        class="lb-nav next"
+        data-next
+        aria-label="下一张"
+        title="下一张 (→)"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="lb-progress" aria-hidden="true">
+      <span class="lb-progress-bar" data-lb-bar></span>
+    </div>
   </dialog>
 </div>
 
@@ -85,18 +174,26 @@ const { items, filters = false } = Astro.props;
       root.dataset.bound = "1";
 
       const dialog = root.querySelector<HTMLDialogElement>("[data-lightbox]")!;
+      const ambient = dialog.querySelector<HTMLElement>("[data-lb-ambient]")!;
       const img = dialog.querySelector<HTMLImageElement>("[data-lb-img]")!;
       const cap = dialog.querySelector<HTMLElement>("[data-lb-cap]")!;
       const count = dialog.querySelector<HTMLElement>("[data-lb-count]")!;
+      const chapterEl = dialog.querySelector<HTMLElement>("[data-lb-chapter]")!;
+      const bar = dialog.querySelector<HTMLElement>("[data-lb-bar]")!;
       const thumbs = Array.from(
         root.querySelectorAll<HTMLButtonElement>(".thumb")
       );
       let current = 0;
+      let touchStartX = 0;
 
       img.addEventListener("error", () => {
         const local = img.dataset.localFallback;
         if (local && img.getAttribute("src") !== local) {
           img.src = local;
+          const localThumb = img.dataset.localThumb;
+          if (localThumb) {
+            ambient.style.backgroundImage = `url(${JSON.stringify(localThumb)})`;
+          }
         }
       });
 
@@ -106,10 +203,20 @@ const { items, filters = false } = Astro.props;
         const list = visible();
         current = Math.max(0, list.indexOf(btn));
         img.dataset.localFallback = btn.dataset.localFull ?? "";
+        img.dataset.localThumb = btn.dataset.localThumb ?? "";
         img.src = btn.dataset.full!;
         img.alt = btn.dataset.caption ?? "";
         cap.textContent = btn.dataset.caption ?? "";
         count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+        const ch = btn.dataset.chapter ?? "";
+        chapterEl.textContent = ch ? `· ${ch}` : "";
+        chapterEl.hidden = !ch;
+        const bgUrl = btn.dataset.thumb || btn.dataset.full || "";
+        ambient.style.backgroundImage = bgUrl
+          ? `url(${JSON.stringify(bgUrl)})`
+          : "none";
+        bar.style.transform = `scaleX(${(current + 1) / Math.max(1, list.length)})`;
+
         dialog.classList.remove("swap");
         void dialog.offsetWidth;
         dialog.classList.add("swap");
@@ -121,28 +228,67 @@ const { items, filters = false } = Astro.props;
         show(list[(current + d + list.length) % list.length]);
       };
 
+      const closeDialog = () => {
+        if (dialog.open) dialog.close();
+      };
+
       thumbs.forEach(t =>
         t.addEventListener("click", () => {
-          if (!dialog.open) dialog.showModal();
+          if (!dialog.open) {
+            dialog.showModal();
+            document.documentElement.style.overflow = "hidden";
+          }
           show(t);
         })
       );
+
+      dialog.addEventListener("close", () => {
+        document.documentElement.style.overflow = "";
+      });
+
       dialog
         .querySelector("[data-close]")!
-        .addEventListener("click", () => dialog.close());
+        .addEventListener("click", closeDialog);
       dialog
         .querySelector("[data-prev]")!
         .addEventListener("click", () => step(-1));
       dialog
         .querySelector("[data-next]")!
         .addEventListener("click", () => step(1));
+
+      // Clicking ANY backdrop/empty margin around the artwork closes the modal
       dialog.addEventListener("click", e => {
-        if (e.target === dialog) dialog.close();
+        const target = e.target as Element | null;
+        if (target?.closest(".lb-frame, .lb-caption, button")) return;
+        closeDialog();
       });
+
       dialog.addEventListener("keydown", e => {
-        if (e.key === "ArrowLeft") step(-1);
-        if (e.key === "ArrowRight") step(1);
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          step(1);
+        }
       });
+
+      dialog.addEventListener(
+        "touchstart",
+        e => {
+          if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+        },
+        { passive: true }
+      );
+      dialog.addEventListener(
+        "touchend",
+        e => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+        },
+        { passive: true }
+      );
 
       const buttons = root.querySelectorAll<HTMLButtonElement>("[data-filter]");
       buttons.forEach(b =>
@@ -164,49 +310,78 @@ const { items, filters = false } = Astro.props;
 </script>
 
 <style>
-  .filters {
+  /* ---------- Open Editorial Filter Strip ---------- */
+  .filter-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-bottom: 1.8rem;
+    align-items: baseline;
+    gap: 0.35rem 0.25rem;
+    margin-bottom: 2.2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
   }
-  .filters button {
+  .tab {
     --c: var(--accent);
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.28rem;
+    padding: 0.25rem 0.45rem 0.48rem;
+    border: 0;
     background: transparent;
     color: var(--ink-dim);
-    border: 1px solid var(--line);
-    padding: 0.42em 0.95em;
-    font-family: var(--font-dot);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    transition: all 0.22s;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    transition: color 0.2s ease;
   }
-  .filters button:hover {
-    color: var(--ink);
-    border-color: var(--c);
+  .tab .slash {
+    color: var(--ink-faint);
+    opacity: 0.45;
+    margin-right: 0.16rem;
+    user-select: none;
   }
-  .filters button.active {
-    color: #0b0b1e;
+  .tab sup {
+    font-size: 0.64rem;
+    color: var(--ink-faint);
+    margin-left: 0.08rem;
+  }
+  .tab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
     background: var(--c);
-    border-color: var(--c);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 48%, transparent);
+    box-shadow: 0 0 8px var(--c);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    transition: transform 0.24s var(--ease);
   }
-  sup {
-    font-size: 0.7em;
-    opacity: 0.72;
+  .tab:hover {
+    color: var(--ink);
+  }
+  .tab.active {
+    color: var(--c);
+    font-weight: 700;
+  }
+  .tab.active sup {
+    color: var(--c);
+  }
+  .tab.active::after {
+    transform: translateX(-50%) rotate(45deg) scale(1);
   }
 
+  /* ---------- Masonry Grid ---------- */
   .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     columns: 3 280px;
-    column-gap: 1rem;
+    column-gap: 1.1rem;
   }
   .item {
     break-inside: avoid;
-    margin-bottom: 1rem;
+    margin-bottom: 1.1rem;
   }
   .item[hidden] {
     display: none;
@@ -236,8 +411,9 @@ const { items, filters = false } = Astro.props;
       transform 0.9s var(--ease);
   }
   :global(:root[data-theme="light"]) .thumb {
-    background: rgba(255, 255, 255, 0.94);
-    border-color: rgba(24, 30, 44, 0.14);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    border-color: rgba(22, 62, 112, 0.14);
   }
   :global(:root[data-theme="light"]) .thumb :global(img) {
     filter: brightness(0.97) saturate(0.94);
@@ -257,9 +433,9 @@ const { items, filters = false } = Astro.props;
   }
   .cap {
     position: absolute;
-    inset: auto 0 0 0;
-    padding: 2rem 0.9rem 0.75rem;
-    background: linear-gradient(180deg, transparent, rgba(10, 12, 18, 0.86));
+    inset: auto 5px 5px 5px;
+    padding: 2.2rem 0.9rem 0.75rem;
+    background: linear-gradient(180deg, transparent, rgba(10, 12, 18, 0.88));
     opacity: 0;
     transition: opacity 0.28s ease;
     z-index: 2;
@@ -273,63 +449,204 @@ const { items, filters = false } = Astro.props;
     line-height: 1.5;
   }
 
+  /* ---------- Cinema Lightbox Modal ---------- */
   .lightbox {
+    position: fixed;
+    inset: 0;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     max-width: none;
     max-height: none;
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgba(10, 12, 18, 0.94);
-    color: #fff;
+    background: #080a10;
+    color: #f3f5f9;
     overflow: hidden;
+    isolation: isolate;
   }
   .lightbox[open] {
     display: grid;
-    grid-template-columns: 3.8rem 1fr 3.8rem;
-    align-items: center;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    animation: lb-dialog-in 0.24s ease-out both;
+  }
+  @keyframes lb-dialog-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .lightbox::backdrop {
-    background: transparent;
+    background: rgba(6, 8, 14, 0.88);
+    backdrop-filter: blur(10px);
   }
-  figure {
-    margin: 0;
+
+  .lb-ambient {
+    position: absolute;
+    inset: -12%;
+    z-index: -2;
+    background-size: cover;
+    background-position: center;
+    filter: blur(56px) saturate(1.25) brightness(0.34);
+    transform: scale(1.08);
+    transition: background-image 0.45s ease;
+    pointer-events: none;
+  }
+  .lb-veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(
+        ellipse 72% 70% at 50% 48%,
+        rgba(8, 10, 16, 0.16) 0%,
+        rgba(8, 10, 16, 0.82) 100%
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        rgba(0, 0, 0, 0.09) 3px
+      );
+    pointer-events: none;
+  }
+
+  .lb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1.1rem, 3vw, 2rem);
+    pointer-events: none;
+  }
+  .lb-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.76);
+  }
+  .lb-count {
+    color: var(--sunflower);
+  }
+  .lb-chapter {
+    color: rgba(255, 255, 255, 0.68);
+  }
+  .lb-close {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.82rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(10, 12, 18, 0.48);
+    backdrop-filter: blur(10px);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition:
+      border-color 0.22s,
+      color 0.22s,
+      background 0.22s;
+  }
+  .lb-close:hover {
+    border-color: var(--sunflower);
+    color: var(--sunflower);
+    background: rgba(10, 12, 18, 0.76);
+  }
+
+  .lb-stage {
+    position: relative;
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
     justify-items: center;
-    gap: 0.9rem;
-    max-height: 100vh;
-    padding: 3.5rem 0 2.2rem;
+    gap: clamp(0.6rem, 2.4vw, 2rem);
+    padding: 0.25rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
+    min-height: 0;
+    cursor: zoom-out;
   }
-  figure img {
+
+  .lb-nav {
+    display: grid;
+    place-items: center;
+    width: 2.85rem;
+    height: 2.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 12, 18, 0.45);
+    backdrop-filter: blur(10px);
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+    transition:
+      border-color 0.22s,
+      color 0.22s,
+      transform 0.22s var(--ease),
+      background 0.22s;
+  }
+  .lb-nav:hover {
+    border-color: var(--sunflower);
+    color: var(--sunflower);
+    background: rgba(10, 12, 18, 0.78);
+    transform: scale(1.05);
+  }
+
+  .lb-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
     max-width: 100%;
-    max-height: calc(100vh - 9rem);
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .lb-frame {
+    position: relative;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 14, 20, 0.52);
+    box-shadow:
+      0 28px 90px -24px rgba(0, 0, 0, 0.85),
+      0 0 60px -18px rgba(108, 184, 212, 0.24);
+    cursor: default;
+  }
+  .lb-frame img {
+    display: block;
+    max-width: min(82vw, 1280px);
+    max-height: calc(100dvh - 11.5rem);
+    width: auto;
+    height: auto;
     object-fit: contain;
-    box-shadow: 0 0 70px rgba(108, 184, 212, 0.24);
   }
-  .swap figure img {
-    animation: lb-in 0.52s steps(5) both;
+
+  .swap .lb-frame img {
+    animation: lb-in 0.48s steps(5) both;
   }
-  .swap figure figcaption {
-    animation: lb-cap-in 0.35s 0.14s ease-out both;
+  .swap .lb-caption {
+    animation: lb-cap-in 0.34s 0.12s ease-out both;
   }
   @keyframes lb-in {
     0% {
       opacity: 0;
       clip-path: inset(0 0 100% 0);
-      filter: hue-rotate(95deg) brightness(2) contrast(1.4);
+      filter: hue-rotate(95deg) brightness(1.9) contrast(1.35);
     }
     40% {
       opacity: 0.92;
       clip-path: inset(12% 0 28% 0);
-      transform: translateX(-6px);
-      filter: hue-rotate(-40deg) brightness(1.4);
+      transform: translateX(-5px);
+      filter: hue-rotate(-36deg) brightness(1.35);
     }
     70% {
       opacity: 1;
       clip-path: inset(0 0 6% 0);
-      transform: translateX(4px);
-      filter: brightness(1.15);
+      transform: translateX(3px);
+      filter: brightness(1.12);
     }
     100% {
       opacity: 1;
@@ -348,54 +665,57 @@ const { items, filters = false } = Astro.props;
       transform: none;
     }
   }
-  figcaption {
-    font-size: 0.96rem;
-    color: rgba(255, 255, 255, 0.88);
+
+  .lb-caption {
+    cursor: default;
+    padding: 0.38rem 1rem;
+    background: rgba(10, 12, 18, 0.5);
+    border-left: 2px solid var(--sunflower);
+    backdrop-filter: blur(8px);
+    font-size: 0.98rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.92);
     text-align: center;
-    padding-inline: 1rem;
-  }
-  .lb-nav,
-  .lb-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    cursor: pointer;
-    opacity: 0.65;
-    transition:
-      opacity 0.2s,
-      color 0.2s;
-  }
-  .lb-nav:hover,
-  .lb-close:hover {
-    opacity: 1;
-    color: var(--sunflower);
-  }
-  .lb-nav {
-    font-size: 2.8rem;
-    height: 100%;
-  }
-  .lb-close {
-    position: absolute;
-    top: 1rem;
-    right: 1.4rem;
-    font-size: 0.88rem;
-    z-index: 2;
-  }
-  .lb-count {
-    position: absolute;
-    left: 1.4rem;
-    top: 1rem;
-    margin: 0;
-    font-size: 0.8rem;
-    opacity: 0.65;
   }
 
-  @media (max-width: 640px) {
-    .lightbox[open] {
-      grid-template-columns: 2.5rem 1fr 2.5rem;
+  .lb-progress {
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .lb-progress-bar {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--sunflower), var(--red));
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+
+  @media (max-width: 720px) {
+    .lb-stage {
+      grid-template-columns: 1fr;
+      padding-inline: 0.75rem;
     }
     .lb-nav {
-      font-size: 2rem;
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.4rem;
+      height: 2.4rem;
+      z-index: 3;
+    }
+    .lb-nav.prev {
+      left: 0.65rem;
+    }
+    .lb-nav.next {
+      right: 0.65rem;
+    }
+    .lb-nav:hover {
+      transform: translateY(-50%);
+    }
+    .lb-frame img {
+      max-width: calc(100vw - 2.4rem);
+      max-height: calc(100dvh - 11rem);
     }
   }
 </style>
