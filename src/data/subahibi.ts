@@ -25,7 +25,7 @@ export interface Fragment {
 }
 
 export const STATION_META = {
-  brand: "Helian",
+  brand: "HelianNuits",
   bgmTitle: "夜晚的向日葵",
   bgmComposer: "松本文纪",
   bgmPath: "audio/yoru-no-himawari.mp3",

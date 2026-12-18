@@ -3,9 +3,9 @@ import { defineAstroPaperConfig } from "./src/types/config";
 export default defineAstroPaperConfig({
   site: {
     url: "https://heliannuits.me/",
-    title: "Helian's Blog",
-    description: "Helian 的个人博客，记录技术、思考与生活。",
-    author: "Helian",
+    title: "HelianNuits",
+    description: "HelianNuits 的个人博客，记录技术、思考与生活。",
+    author: "HelianNuits",
     profile: "https://github.com/SXP-Simon",
     ogImage: "default-og.jpg",
     lang: "zh-CN",
