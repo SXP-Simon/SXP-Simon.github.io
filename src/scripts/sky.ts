@@ -1,8 +1,9 @@
 /**
- * 极轻氛围画布：仅在标注 data-sky="on" 的视觉页渲染稀疏星点与缓慢飘落的白羽，
- * 在文章阅读页自动停绘以保证零干扰。
+ * 星空与白羽画布：夜色模式下闪烁的微弱星点与偶发流星，以及昼夜缓缓飘落的白羽。
+ * 阅读页通过 CSS opacity 自动压暗，不干扰正文阅读。
  */
 
+type Star = { x: number; y: number; r: number; tw: number; sp: number };
 type Feather = {
   x: number;
   y: number;
@@ -16,6 +17,7 @@ type Feather = {
   kind: "feather" | "petal";
   life: number;
 };
+type Meteor = { x: number; y: number; vx: number; vy: number; life: number };
 
 let initialized = false;
 
@@ -31,11 +33,18 @@ export function initSky() {
   let w = 0;
   let h = 0;
   let dpr = 1;
+  let stars: Star[] = [];
   const feathers: Feather[] = [];
+  const meteors: Meteor[] = [];
+  let mouseX = -9999;
+  let mouseY = -9999;
+  let lastMouseX = 0;
+  let windX = 0;
+  let nextMeteor = performance.now() + 5000;
   let running = true;
+  let scrollY = window.scrollY;
 
   const isNight = () => document.documentElement.dataset.theme !== "light";
-  const isEnabled = () => document.documentElement.dataset.sky === "on";
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -44,30 +53,38 @@ export function initSky() {
     canvas!.width = w * dpr;
     canvas!.height = h * dpr;
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round((w * h) / 7200);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() ** 3 * 1.45 + 0.25,
+      tw: Math.random() * Math.PI * 2,
+      sp: 0.5 + Math.random() * 1.8,
+    }));
   }
 
   function spawnFeather(top = true, kind: Feather["kind"] = "feather") {
     const size =
-      kind === "petal" ? 6 + Math.random() * 6 : 8 + Math.random() * 11;
+      kind === "petal" ? 6 + Math.random() * 7 : 9 + Math.random() * 13;
     feathers.push({
       x: Math.random() * w,
-      y: top ? -32 - Math.random() * h * 0.25 : Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.2,
+      y: top ? -36 - Math.random() * h * 0.25 : Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.24,
       vy:
         kind === "petal"
-          ? 0.65 + Math.random() * 0.9
-          : 0.18 + Math.random() * 0.28,
+          ? 0.68 + Math.random() * 1
+          : 0.22 + Math.random() * 0.36,
       rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.012,
+      vr: (Math.random() - 0.5) * 0.015,
       size,
-      sway: 0.25 + Math.random() * 0.5,
+      sway: 0.32 + Math.random() * 0.65,
       phase: Math.random() * Math.PI * 2,
       kind,
       life: kind === "petal" ? 1 : Infinity,
     });
   }
 
-  const featherTarget = () => (w < 700 ? 4 : 7);
+  const featherTarget = () => (w < 700 ? 5 : 10);
 
   function drawFeather(f: Feather, night: boolean) {
     const c = ctx!;
@@ -76,56 +93,124 @@ export function initSky() {
     c.rotate(f.rot);
     const s = f.size;
     if (f.kind === "petal") {
-      c.fillStyle = `rgba(226, 180, 109, ${0.75 * Math.min(1, f.life)})`;
+      c.fillStyle = `rgba(226, 180, 109, ${0.82 * Math.min(1, f.life)})`;
+      c.shadowColor = "rgba(226,180,109,.65)";
+      c.shadowBlur = 7;
       c.beginPath();
       c.ellipse(0, 0, s * 0.35, s, 0, 0, Math.PI * 2);
       c.fill();
       c.restore();
       return;
     }
+    c.shadowColor = night ? "rgba(180,196,230,.55)" : "rgba(80,100,130,.2)";
+    c.shadowBlur = night ? 8 : 4;
     c.fillStyle = night
-      ? "rgba(232, 236, 244, 0.32)"
-      : "rgba(90, 105, 130, 0.18)";
+      ? "rgba(232, 236, 246, 0.62)"
+      : "rgba(96, 110, 136, 0.22)";
     c.beginPath();
     c.moveTo(0, -s);
     c.bezierCurveTo(s * 0.4, -s * 0.58, s * 0.36, s * 0.34, 0, s * 0.78);
     c.bezierCurveTo(-s * 0.28, s * 0.28, -s * 0.34, -s * 0.52, 0, -s);
     c.fill();
+    c.shadowBlur = 0;
+    c.strokeStyle = night
+      ? "rgba(160, 172, 200, 0.45)"
+      : "rgba(110, 125, 150, 0.28)";
+    c.lineWidth = 0.65;
+    c.beginPath();
+    c.moveTo(0, -s * 0.92);
+    c.quadraticCurveTo(s * 0.04, 0, 0, s * 1.1);
+    c.stroke();
     c.restore();
   }
 
-  function frame() {
+  function frame(t: number) {
     if (!running) return;
     const c = ctx!;
+    const night = isNight();
     c.clearRect(0, 0, w, h);
 
-    const hasPetals = feathers.some(f => f.kind === "petal");
-    if (isEnabled() || hasPetals) {
-      const night = isNight();
-      for (let i = feathers.length - 1; i >= 0; i--) {
-        const f = feathers[i];
-        if (!isEnabled() && f.kind === "feather") continue;
-        if (!reduce) {
-          f.phase += 0.01;
-          f.x += f.vx + Math.sin(f.phase) * f.sway;
-          f.y += f.vy;
-          f.rot += f.vr;
-          if (f.kind === "petal" && f.y > h * 0.75) f.life -= 0.02;
-        }
-        drawFeather(f, night);
-        if (f.y > h + 40 || f.life <= 0 || f.x < -80 || f.x > w + 80) {
-          feathers.splice(i, 1);
+    if (night) {
+      const drift = (t * 0.003) % w;
+      for (const s of stars) {
+        const a = 0.25 + 0.55 * Math.abs(Math.sin(s.tw + t * 0.001 * s.sp));
+        let x = s.x - drift * (s.r * 0.14);
+        if (x < 0) x += w;
+        const y = (s.y - scrollY * 0.04 * s.r + h * 4) % h;
+        c.globalAlpha = a;
+        c.fillStyle = s.r > 1.15 ? "#f5ead4" : "#d8e0f0";
+        c.beginPath();
+        c.arc(x, y, s.r, 0, Math.PI * 2);
+        c.fill();
+        if (s.r > 1.32) {
+          c.globalAlpha = a * 0.3;
+          c.fillRect(x - s.r * 3.6, y - 0.3, s.r * 7.2, 0.6);
+          c.fillRect(x - 0.3, y - s.r * 3.6, 0.6, s.r * 7.2);
         }
       }
-      const featherCount = feathers.filter(f => f.kind === "feather").length;
-      if (
-        !reduce &&
-        isEnabled() &&
-        featherCount < featherTarget() &&
-        Math.random() < 0.015
-      ) {
-        spawnFeather(true);
+      c.globalAlpha = 1;
+
+      if (!reduce && t > nextMeteor) {
+        nextMeteor = t + 6500 + Math.random() * 10000;
+        const ang = Math.PI * (0.15 + Math.random() * 0.15);
+        const sp = 8.5 + Math.random() * 5.5;
+        meteors.push({
+          x: Math.random() * w * 0.8 + w * 0.2,
+          y: Math.random() * h * 0.32,
+          vx: -Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          life: 1,
+        });
       }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= 0.018;
+        const g = c.createLinearGradient(
+          m.x,
+          m.y,
+          m.x - m.vx * 11,
+          m.y - m.vy * 11
+        );
+        g.addColorStop(0, `rgba(255,255,255,${m.life * 0.85})`);
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        c.strokeStyle = g;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(m.x, m.y);
+        c.lineTo(m.x - m.vx * 11, m.y - m.vy * 11);
+        c.stroke();
+        if (m.life <= 0) meteors.splice(i, 1);
+      }
+    }
+
+    windX *= 0.96;
+    for (let i = feathers.length - 1; i >= 0; i--) {
+      const f = feathers[i];
+      if (!reduce) {
+        f.phase += 0.011;
+        f.x += f.vx + Math.sin(f.phase) * f.sway + windX;
+        f.y += f.vy;
+        f.rot += f.vr + Math.cos(f.phase) * 0.003;
+        const dx = f.x - mouseX;
+        const dy = f.y - mouseY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 110 * 110) {
+          const d = Math.sqrt(d2) || 1;
+          f.x += (dx / d) * 1.4;
+          f.y += (dy / d) * 0.7;
+        }
+        if (f.kind === "petal" && f.y > h * 0.75) f.life -= 0.02;
+      }
+      drawFeather(f, night);
+      if (f.y > h + 40 || f.life <= 0 || f.x < -80 || f.x > w + 80) {
+        feathers.splice(i, 1);
+      }
+    }
+    const featherCount = feathers.filter(f => f.kind === "feather").length;
+    if (!reduce && featherCount < featherTarget() && Math.random() < 0.018) {
+      spawnFeather(true);
     }
 
     if (!reduce) requestAnimationFrame(frame);
@@ -135,13 +220,27 @@ export function initSky() {
   for (let i = 0; i < featherTarget(); i++) spawnFeather(false);
 
   window.addEventListener("resize", resize);
+  window.addEventListener("scroll", () => (scrollY = window.scrollY), {
+    passive: true,
+  });
+  window.addEventListener(
+    "pointermove",
+    e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      windX += (e.clientX - lastMouseX) * 0.0018;
+      windX = Math.max(-1.8, Math.min(1.8, windX));
+      lastMouseX = e.clientX;
+    },
+    { passive: true }
+  );
   document.addEventListener("visibilitychange", () => {
     const was = running;
     running = !document.hidden;
     if (running && !was && !reduce) requestAnimationFrame(frame);
   });
   document.addEventListener("subahibi:sunflower", () => {
-    for (let i = 0; i < 65; i++) spawnFeather(true, "petal");
+    for (let i = 0; i < 75; i++) spawnFeather(true, "petal");
     if (reduce) requestAnimationFrame(frame);
   });
 

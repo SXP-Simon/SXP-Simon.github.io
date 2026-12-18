@@ -1,17 +1,17 @@
 @plugin "@tailwindcss/typography";
 
 @layer base {
-  /* ===== Editorial Reading Typography ===== */
+  /* ===== Literary + Denpa Editorial Prose ===== */
   .app-prose {
     @apply prose;
-    line-height: 1.95;
-    letter-spacing: 0.015em;
+    line-height: 2.02;
+    letter-spacing: 0.02em;
 
     :is(h1, h2, h3, h4) {
       font-family: var(--font-mincho);
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      line-height: 1.45;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      line-height: 1.48;
     }
 
     h1,
@@ -28,29 +28,49 @@
 
     h2 {
       position: relative;
-      margin-top: 2.4em;
-      padding-left: 0.95em;
+      margin-top: 2.6em;
+      padding-left: 1.15em;
     }
     h2::before {
       content: "";
       position: absolute;
-      left: 0.05em;
-      top: 0.72em;
-      width: 0.36em;
-      height: 0.36em;
+      left: 0.08em;
+      top: 0.74em;
+      width: 0.44em;
+      height: 0.44em;
       background: var(--accent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
       transform: translateY(-50%) rotate(45deg);
     }
 
+    h3 {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6em;
+    }
+    h3::before {
+      content: "";
+      flex: none;
+      width: 0.85em;
+      height: 1px;
+      background: var(--accent);
+      transform: translateY(-0.32em);
+    }
+
     strong {
-      font-weight: 650;
+      font-weight: 700;
+      background: linear-gradient(
+        transparent 62%,
+        color-mix(in srgb, var(--accent) 30%, transparent) 62%
+      );
+      padding-inline: 0.08em;
     }
 
     a:not(:has(img)) {
       text-decoration-line: underline;
       text-decoration-style: solid;
       text-decoration-thickness: 1px;
-      text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
       transition:
         color 0.2s ease,
         text-decoration-color 0.2s ease;
@@ -59,13 +79,17 @@
       text-decoration-color: var(--accent);
     }
 
+    ul > li::marker {
+      content: "◇  ";
+      font-size: 0.78em;
+    }
+
     :not(pre) > code {
-      font-family: var(--font-mono);
+      font-family: var(--font-dot);
       border: 1px solid var(--line);
       background: var(--muted);
       padding: 0.12em 0.42em;
       font-size: 0.86em;
-      border-radius: 3px;
     }
 
     p,
@@ -92,14 +116,23 @@
 
     hr {
       @apply border-0;
-      height: 1px;
-      background: var(--line);
-      margin-block: 2.8em;
+      height: auto;
+      background: none;
+      margin-block: 3.1em;
+      text-align: center;
+      overflow: visible;
+    }
+    hr::after {
+      content: "✦  ✦  ✦";
+      color: var(--accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.45em;
+      opacity: 0.85;
     }
 
     img {
       @apply border-border mx-auto border;
-      border-radius: 3px;
+      box-shadow: var(--shadow);
     }
 
     img[role="button"] {
@@ -151,7 +184,7 @@
     }
 
     code {
-      @apply bg-muted text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      @apply bg-muted text-foreground p-1 wrap-break-word before:content-none after:content-none;
     }
 
     .astro-code code {
@@ -161,17 +194,30 @@
     blockquote {
       @apply wrap-break-word after:content-none [&_p]:before:content-none [&_p]:after:content-none;
       position: relative;
-      margin-block: 2em;
-      padding: 0.9em 1.3em;
-      border-inline-start: 2px solid var(--accent);
-      background: color-mix(in srgb, var(--accent) 6%, transparent);
+      margin-block: 2.2em;
+      padding: 1.15em 1.45em 1.15em 2.5em;
+      border-inline-start: 2px solid var(--red);
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--red) 10%, transparent),
+        transparent 82%
+      );
       font-family: var(--font-mincho);
       font-style: normal;
-      color: color-mix(in srgb, var(--foreground) 88%, transparent);
+      color: color-mix(in srgb, var(--foreground) 90%, transparent);
 
       p {
         margin-block: 0.35em;
       }
+    }
+    blockquote::before {
+      content: "「";
+      position: absolute;
+      left: 0.42em;
+      top: 0.22em;
+      font: 400 2.2em/1 var(--font-mincho);
+      color: var(--red);
+      opacity: 0.72;
     }
 
     details:not(.callout) {
@@ -197,7 +243,6 @@
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
     @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
-    border-radius: 4px;
   }
 
   html[data-theme="dark"] .astro-code {
@@ -215,13 +260,13 @@
       @apply inline-block w-full bg-slate-400/20;
     }
     .highlighted-word {
-      @apply border-border rounded-sm border px-0.5 py-px;
+      @apply border-border border px-0.5 py-px;
     }
   }
 
   /* ===== Mermaid Diagrams ===== */
   .mermaid-diagram {
-    @apply border-border bg-muted/50 hover:border-accent/50 relative my-6 cursor-zoom-in overflow-x-auto rounded border p-5 transition-colors select-none;
+    @apply border-border bg-muted/40 hover:border-accent/50 relative my-6 cursor-zoom-in overflow-x-auto border p-5 transition-colors select-none;
 
     svg {
       min-width: min(100%, 580px);

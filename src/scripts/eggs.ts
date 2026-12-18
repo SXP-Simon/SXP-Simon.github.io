@@ -1,8 +1,8 @@
-/** 隐蔽键盘彩蛋（不干扰正常阅读） */
+/** 隐蔽键盘彩蛋 & Logo 连点信号闪断 */
 
 let initialized = false;
 
-export function denpaToast(msg: string, ms = 2600) {
+export function denpaToast(msg: string, ms = 2800) {
   document.querySelector(".denpa-toast")?.remove();
   const el = document.createElement("div");
   el.className = "denpa-toast";
@@ -11,7 +11,17 @@ export function denpaToast(msg: string, ms = 2600) {
   window.setTimeout(() => el.remove(), ms);
 }
 
-export function triggerEgg(code: "sora" | "alice" | "kofuku") {
+export function triggerDiscontinuity(text = "不連続存在") {
+  const el = document.createElement("div");
+  el.className = "discontinuity";
+  const span = document.createElement("span");
+  span.textContent = text;
+  el.append(span);
+  document.body.append(el);
+  window.setTimeout(() => el.remove(), 1400);
+}
+
+export function triggerEgg(code: "sora" | "alice" | "kofuku" | "0720") {
   const html = document.documentElement;
   if (code === "sora") {
     if (html.classList.contains("falling")) return;
@@ -26,7 +36,9 @@ export function triggerEgg(code: "sora" | "alice" | "kofuku") {
     window.setTimeout(() => html.classList.remove("rabbit-hole"), 2900);
   } else if (code === "kofuku") {
     document.dispatchEvent(new CustomEvent("subahibi:sunflower"));
-    denpaToast("愿你幸福地活下去");
+    denpaToast("幸福に生きよ！");
+  } else if (code === "0720") {
+    triggerDiscontinuity("7月20日");
   }
 }
 
@@ -40,6 +52,7 @@ export function initEggs() {
     alice: () => triggerEgg("alice"),
     kofuku: () => triggerEgg("kofuku"),
     koufuku: () => triggerEgg("kofuku"),
+    "0720": () => triggerEgg("0720"),
   };
 
   window.addEventListener("keydown", e => {
@@ -59,6 +72,23 @@ export function initEggs() {
         buf = "";
         break;
       }
+    }
+  });
+
+  let clicks = 0;
+  let timer = 0;
+  document.addEventListener("click", e => {
+    const logo = (e.target as Element | null)?.closest("[data-logo]");
+    if (!logo) return;
+    clicks++;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      clicks = 0;
+    }, 900);
+    if (clicks >= 5) {
+      e.preventDefault();
+      clicks = 0;
+      triggerDiscontinuity("不連続存在");
     }
   });
 }

@@ -45,7 +45,7 @@ const rssHref = getRelativeLocaleUrl(
   lang={Astro.currentLocale ?? site.lang}
   data-theme={forcedTheme ?? "dark"}
   data-forced-theme={forcedTheme}
-  data-sky={ambientSky ? "on" : "off"}
+  data-reading-page={ambientSky ? "false" : "true"}
   style={accent ? `--accent:${accent}` : undefined}
   class="overflow-y-scroll scroll-smooth"
 >
@@ -70,7 +70,7 @@ const rssHref = getRelativeLocaleUrl(
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Shippori+Mincho+B1:wght@600;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+SC:wght@400;600;700&family=Shippori+Mincho+B1:wght@600;800&display=swap"
     />
 
     <meta property="og:type" content="website" />
@@ -138,6 +138,11 @@ const rssHref = getRelativeLocaleUrl(
     <div class="page-shell">
       <slot />
     </div>
+
+    <div class="scanbar" aria-hidden="true" transition:persist="scanbar"></div>
+    <div class="vignette" aria-hidden="true" transition:persist="vignette">
+    </div>
+    <div class="crt" aria-hidden="true" transition:persist="crt"></div>
 
     {!hideAudioDock && <AudioDock />}
 

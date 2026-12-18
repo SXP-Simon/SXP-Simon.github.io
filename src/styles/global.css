@@ -22,6 +22,11 @@
   font-display: swap;
 }
 
+:root {
+  --font-dot:
+    "DotGothic16", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -75,8 +80,8 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--accent) 32%, transparent);
-    color: var(--ink);
+    background: var(--red);
+    color: #fff;
   }
 }
 
@@ -102,6 +107,10 @@
 }
 
 /* ---------- 字体辅助 ---------- */
+.dot {
+  font-family: var(--font-dot);
+  letter-spacing: 0.1em;
+}
 .mono {
   font-family: var(--font-mono);
 }
@@ -113,7 +122,7 @@
   text-orientation: mixed;
 }
 
-/* ---------- 轻氛围画布（仅展示页低透明度挂载，阅读页完全静默） ---------- */
+/* ---------- 天空画布（展示页清晰，阅读页自动压暗让位文字） ---------- */
 #sky {
   position: fixed;
   inset: 0;
@@ -121,11 +130,11 @@
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.85;
   transition: opacity 0.45s ease;
 }
-html[data-sky="off"] #sky {
-  opacity: 0;
+html[data-reading-page="true"] #sky {
+  opacity: 0.28;
 }
 
 .page-shell {
@@ -136,7 +145,199 @@ html[data-sky="off"] #sky {
   flex-direction: column;
 }
 
-/* 图片轻质感悬停 */
+/* ---------- 轻度 CRT 扫描线 / 暗角 / 扫光（保留电波感，不遮挡阅读） ---------- */
+.crt {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+.crt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.07) 3px
+  );
+  mix-blend-mode: multiply;
+}
+:root[data-theme="light"] .crt::before {
+  opacity: 0.35;
+}
+html[data-reading-page="true"] .crt::before {
+  opacity: 0.35;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 89;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 58%,
+    rgba(0, 0, 0, 0.42) 100%
+  );
+}
+:root[data-theme="light"] .vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 64%,
+    rgba(24, 32, 48, 0.12) 100%
+  );
+}
+
+.scanbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 16vh;
+  top: -18vh;
+  pointer-events: none;
+  z-index: 88;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 255, 255, 0.026),
+    transparent
+  );
+  animation: scanbar 10s linear infinite;
+}
+html[data-reading-page="true"] .scanbar {
+  opacity: 0.35;
+}
+@keyframes scanbar {
+  0% {
+    top: -18vh;
+  }
+  100% {
+    top: 118vh;
+  }
+}
+
+/* ---------- 电波色差闪烁 (.glitch) ---------- */
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.glitch::before {
+  color: var(--cyan);
+  transform: translate(-2px, 0);
+  mix-blend-mode: screen;
+  animation: glitch-a 4.4s infinite steps(1);
+}
+.glitch::after {
+  color: var(--magenta);
+  transform: translate(2px, 0);
+  mix-blend-mode: screen;
+  animation: glitch-b 4.4s infinite steps(1);
+}
+:root[data-theme="light"] .glitch::before,
+:root[data-theme="light"] .glitch::after {
+  mix-blend-mode: multiply;
+}
+.glitch:hover::before,
+.glitch:hover::after {
+  animation-duration: 0.38s;
+}
+
+/* 仅在悬停时闪烁的版本（用于文章卡片标题，阅读不晃眼） */
+.glitch-hover::before,
+.glitch-hover::after {
+  animation: none;
+}
+a:hover .glitch-hover::before,
+.glitch-hover:hover::before {
+  animation: glitch-a 0.45s 1 steps(1);
+}
+a:hover .glitch-hover::after,
+.glitch-hover:hover::after {
+  animation: glitch-b 0.45s 1 steps(1);
+}
+
+@keyframes glitch-a {
+  0%,
+  85%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+    transform: translate(0);
+  }
+  86% {
+    opacity: 0.88;
+    clip-path: inset(12% 0 62% 0);
+    transform: translate(-5px, -1px);
+  }
+  88% {
+    opacity: 0.88;
+    clip-path: inset(54% 0 22% 0);
+    transform: translate(4px, 1px);
+  }
+  90% {
+    opacity: 0.85;
+    clip-path: inset(78% 0 6% 0);
+    transform: translate(-3px, 0);
+  }
+  92% {
+    opacity: 0;
+  }
+  96% {
+    opacity: 0.78;
+    clip-path: inset(28% 0 50% 0);
+    transform: translate(6px, 0);
+  }
+  97% {
+    opacity: 0;
+  }
+}
+@keyframes glitch-b {
+  0%,
+  85%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+    transform: translate(0);
+  }
+  87% {
+    opacity: 0.84;
+    clip-path: inset(68% 0 12% 0);
+    transform: translate(5px, 1px);
+  }
+  89% {
+    opacity: 0.84;
+    clip-path: inset(6% 0 74% 0);
+    transform: translate(-4px, -1px);
+  }
+  91% {
+    opacity: 0.8;
+    clip-path: inset(40% 0 36% 0);
+    transform: translate(3px, 0);
+  }
+  93% {
+    opacity: 0;
+  }
+  98% {
+    opacity: 0.68;
+    clip-path: inset(12% 0 68% 0);
+    transform: translate(-6px, 0);
+  }
+  99% {
+    opacity: 0;
+  }
+}
+
+/* 图片悬停扫描线撕裂感 */
 .rgb-split {
   position: relative;
   overflow: hidden;
@@ -144,12 +345,43 @@ html[data-sky="off"] #sky {
 }
 .rgb-split img {
   transition:
-    transform 0.9s var(--ease),
+    transform 0.95s var(--ease),
     filter 0.5s ease;
 }
 .rgb-split:hover img {
-  transform: scale(1.035);
-  filter: saturate(1.06);
+  transform: scale(1.04);
+  filter: saturate(1.1) contrast(1.04);
+}
+.rgb-split::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.06) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0;
+  transition: opacity 0.28s;
+  pointer-events: none;
+}
+.rgb-split:hover::after {
+  opacity: 1;
+  animation: tear 0.45s steps(3) 1;
+}
+@keyframes tear {
+  0% {
+    transform: translateX(0);
+  }
+  33% {
+    transform: translateX(-3px);
+  }
+  66% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
 /* ---------- 通用板块与按钮 ---------- */
@@ -172,7 +404,7 @@ html[data-sky="off"] #sky {
   font-size: clamp(1.45rem, 2.8vw, 2rem);
   line-height: 1.3;
   margin: 0;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--ink);
 }
 
@@ -190,11 +422,12 @@ html[data-sky="off"] #sky {
   display: inline-flex;
   align-items: center;
   gap: 0.55em;
-  padding: 0.62em 1.3em;
+  padding: 0.65em 1.35em;
   border: 1px solid var(--c);
   color: var(--ink);
-  font-size: 0.88rem;
-  letter-spacing: 0.06em;
+  font-family: var(--font-dot);
+  font-size: 0.86rem;
+  letter-spacing: 0.14em;
   position: relative;
   overflow: hidden;
   background: transparent;
@@ -232,10 +465,10 @@ html[data-sky="off"] #sky {
 /* 进场动效 */
 .js .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(16px);
   transition:
-    opacity 0.65s var(--ease),
-    transform 0.65s var(--ease);
+    opacity 0.72s var(--ease),
+    transform 0.72s var(--ease);
   transition-delay: var(--d, 0s);
 }
 .js .reveal.is-in {
@@ -243,7 +476,7 @@ html[data-sky="off"] #sky {
   transform: none;
 }
 
-/* ---------- 隐蔽彩蛋（不主动打扰阅读） ---------- */
+/* ---------- 隐蔽彩蛋 ---------- */
 html.falling {
   transform: rotate(180deg);
 }
@@ -253,17 +486,20 @@ html.rabbit-hole .page-shell {
 @keyframes rabbit {
   0% {
     transform: none;
+    filter: none;
   }
   45% {
-    transform: scale(0.2) rotate(360deg);
+    transform: scale(0.18) rotate(360deg);
+    filter: blur(2px) hue-rotate(120deg);
     opacity: 0.4;
   }
   55% {
-    transform: scale(0.2) rotate(360deg);
+    transform: scale(0.18) rotate(360deg);
     opacity: 0;
   }
   100% {
     transform: none;
+    filter: none;
     opacity: 1;
   }
 }
@@ -274,18 +510,73 @@ html.rabbit-hole .page-shell {
   bottom: 2.2rem;
   transform: translateX(-50%);
   z-index: 120;
+  font-family: var(--font-dot);
   font-size: 0.84rem;
-  letter-spacing: 0.08em;
-  padding: 0.65em 1.35em;
-  background: var(--paper-solid);
-  color: var(--ink);
-  border: 1px solid var(--accent);
-  box-shadow: var(--shadow);
+  letter-spacing: 0.18em;
+  padding: 0.68em 1.4em;
+  background: rgba(11, 13, 19, 0.92);
+  color: #fff;
+  border: 1px solid var(--red);
+  box-shadow: 0 0 24px rgba(212, 86, 96, 0.4);
   white-space: nowrap;
+}
+
+.discontinuity {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-mincho);
+  font-size: clamp(2.4rem, 8.5vw, 6.5rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  animation: disc 1.35s steps(10) forwards;
+  pointer-events: none;
+}
+.discontinuity span {
+  text-shadow:
+    -4px 0 var(--cyan),
+    4px 0 var(--magenta);
+}
+@keyframes disc {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    background: #fff;
+    color: #000;
+  }
+  20% {
+    background: #000;
+    color: #fff;
+  }
+  40% {
+    clip-path: inset(10% 0 30% 0);
+    transform: skewX(12deg);
+  }
+  55% {
+    clip-path: inset(0);
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+    transform: scaleY(0.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
 }
 
 @media print {
   #sky,
+  .crt,
+  .vignette,
+  .scanbar,
   .audio-dock {
     display: none !important;
   }
@@ -299,5 +590,8 @@ html.rabbit-hole .page-shell {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+  .scanbar {
+    display: none;
   }
 }
