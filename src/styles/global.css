@@ -45,8 +45,6 @@
     margin: 0;
     min-height: 100svh;
     background-color: var(--bg);
-    background-image: var(--backdrop-glow);
-    background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-body);
     font-size: 16px;
@@ -57,6 +55,21 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     isolation: isolate;
+  }
+
+  /* 独立 GPU 合成背景层，替代 background-attachment: fixed 避免滚动重绘闪烁 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--backdrop-glow);
+    background-size: 100% 100%;
+    transform: translateZ(0);
+    contain: strict;
   }
 
   * {
@@ -127,12 +140,16 @@
 /* ---------- 天空画布（展示页清晰，阅读页自动压暗让位文字） ---------- */
 #sky {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   opacity: 0.85;
+  transform: translateZ(0);
+  contain: strict;
   transition: opacity 0.45s ease;
 }
 html[data-reading-page="true"] #sky {
@@ -147,12 +164,18 @@ html[data-reading-page="true"] #sky {
   flex-direction: column;
 }
 
-/* ---------- 轻度 CRT 扫描线 / 暗角 / 扫光（保留电波感，不遮挡阅读） ---------- */
+/* ---------- 轻度 CRT 扫描线 / 暗角 / 扫光（GPU 合成层，避免滚动摩尔纹与重绘闪烁） ---------- */
 .crt {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   pointer-events: none;
   z-index: 90;
+  transform: translateZ(0);
+  contain: strict;
 }
 .crt::before {
   content: "";
@@ -160,24 +183,30 @@ html[data-reading-page="true"] #sky {
   inset: 0;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.07) 3px
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.036) 3px,
+    rgba(0, 0, 0, 0.036) 4px
   );
-  mix-blend-mode: multiply;
 }
 :root[data-theme="light"] .crt::before {
-  opacity: 0.35;
+  opacity: 0.22;
 }
 html[data-reading-page="true"] .crt::before {
-  opacity: 0.35;
+  opacity: 0.28;
 }
 
 .vignette {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   pointer-events: none;
   z-index: 89;
+  transform: translateZ(0);
+  contain: strict;
   background: radial-gradient(
     ellipse at center,
     transparent 58%,
@@ -196,27 +225,29 @@ html[data-reading-page="true"] .crt::before {
   position: fixed;
   left: 0;
   right: 0;
+  top: 0;
   height: 16vh;
-  top: -18vh;
   pointer-events: none;
   z-index: 88;
+  will-change: transform;
+  contain: strict;
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(255, 255, 255, 0.026),
+    rgba(255, 255, 255, 0.024),
     transparent
   );
   animation: scanbar 10s linear infinite;
 }
 html[data-reading-page="true"] .scanbar {
-  opacity: 0.35;
+  opacity: 0.3;
 }
 @keyframes scanbar {
   0% {
-    top: -18vh;
+    transform: translate3d(0, -18vh, 0);
   }
   100% {
-    top: 118vh;
+    transform: translate3d(0, 118vh, 0);
   }
 }
 

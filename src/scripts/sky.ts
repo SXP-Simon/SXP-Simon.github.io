@@ -77,10 +77,25 @@ export function initSky() {
     };
   }
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
+  function resize(force = false) {
+    const rect = canvas!.getBoundingClientRect();
+    const nextW = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // 移动端滚动时地址栏收起/展开仅造成高度微变，忽略避免清空画布导致整屏闪烁
+    if (
+      !force &&
+      Math.abs(nextW - w) <= 1 &&
+      Math.abs(nextH - h) < 160 &&
+      nextDpr === dpr
+    ) {
+      return;
+    }
+
+    dpr = nextDpr;
+    w = nextW;
+    h = nextH;
     canvas!.width = w * dpr;
     canvas!.height = h * dpr;
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -190,7 +205,7 @@ export function initSky() {
         const a = 0.25 + 0.55 * Math.abs(Math.sin(s.tw + t * 0.001 * s.sp));
         let x = s.x - drift * (s.r * 0.14);
         if (x < 0) x += w;
-        const y = (s.y - scrollY * 0.04 * s.r + h * 4) % h;
+        const y = (((s.y - scrollY * 0.04 * s.r) % h) + h) % h;
         c.globalAlpha = a;
         c.fillStyle = s.r > 1.15 ? "#f5ead4" : "#d8e0f0";
         c.beginPath();
@@ -282,10 +297,10 @@ export function initSky() {
     if (!reduce) requestAnimationFrame(frame);
   }
 
-  resize();
+  resize(true);
   for (let i = 0; i < featherTarget(); i++) spawnFeather(false);
 
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => resize(false));
   window.addEventListener("scroll", () => (scrollY = window.scrollY), {
     passive: true,
   });

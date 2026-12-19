@@ -137,12 +137,13 @@ const navItems = [
     position: sticky;
     top: 0;
     z-index: 60;
+    will-change: transform;
     background: color-mix(in srgb, var(--paper-solid) 72%, transparent);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     border-bottom: 1px solid var(--line);
     transition:
-      transform 0.4s var(--ease),
+      transform 0.35s var(--ease),
       background 0.3s,
       border-color 0.3s,
       color 0.3s;
@@ -383,11 +384,16 @@ const navItems = [
 </style>
 
 <script>
+  let headerController: AbortController | null = null;
+
   function setupHeader() {
+    headerController?.abort();
+    const controller = new AbortController();
+    headerController = controller;
+
     const header = document.getElementById("site-header");
     const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
     const menu = document.querySelector("#menu-items");
-    const controller = new AbortController();
 
     if (menuBtn && menu) {
       const setMenu = (open: boolean) => {
@@ -416,20 +422,29 @@ const navItems = [
     }
 
     let lastY = window.scrollY;
+    let hidden = false;
+    let rafId = 0;
     const progress = document.querySelector<HTMLElement>("#reading-progress");
     const article = document.querySelector("#article");
 
-    const onScroll = () => {
+    const update = () => {
+      rafId = 0;
       const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+
       if (header) {
         header.classList.toggle("scrolled", y > 40);
         const menuOpen = menuBtn?.getAttribute("aria-expanded") === "true";
-        header.classList.toggle(
-          "hidden-bar",
-          !menuOpen && y > 320 && y > lastY + 4
-        );
+        if (menuOpen || y <= 120) {
+          hidden = false;
+        } else if (y > 320 && dy > 8) {
+          hidden = true;
+        } else if (dy < -8) {
+          hidden = false;
+        }
+        header.classList.toggle("hidden-bar", hidden);
       }
-      lastY = y;
 
       if (progress && article) {
         const height = document.documentElement.scrollHeight - innerHeight;
@@ -440,17 +455,25 @@ const navItems = [
       }
     };
 
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
     window.addEventListener("scroll", onScroll, {
       passive: true,
       signal: controller.signal,
     });
-    onScroll();
+    update();
 
-    document.addEventListener("astro:before-swap", () => controller.abort(), {
-      once: true,
-    });
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        controller.abort();
+      },
+      { once: true }
+    );
   }
 
   document.addEventListener("astro:page-load", setupHeader);
-  setupHeader();
 </script>

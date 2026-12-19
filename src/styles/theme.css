@@ -112,7 +112,7 @@
 }
 
 /* 浅色阅读页：柔和云雾遮罩，保留天蓝边际氛围同时确保长文阅读舒适不刺眼 */
-html[data-theme="light"][data-reading-page="true"] body {
+html[data-theme="light"][data-reading-page="true"] body::before {
   background-image:
     radial-gradient(
       85% 55% at 84% 4%,
